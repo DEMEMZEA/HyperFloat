@@ -104,7 +104,7 @@ if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4
 return BigDecimal(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
 }
 BigDecimal copy(*this);
-bool sametype = (signbit(copy.exponent)==val.exponent); 
+bool sametype = (signbit(copy.exponent)==signbit(val.exponent)); 
 // if sametype then signbit(exponent)==signbit(copy's end exponent) must be true, else there's been an under/overflow
 copy.mantissa*=val.mantissa; 
 copy.exponent+=val.exponent;
@@ -120,6 +120,28 @@ copy.mantissa=0;
 copy.exponent=0;
 }
 }
+copy.mantissaFix();
+return copy;
+}
+
+BigDecimal BigDecimal::operator/(const BigDecimal& val) const{
+if(value_type||val.value_type){
+if(value_type!=0&&val.value_type!=0) return BigDecimal(static_cast<unsigned char>(4));
+if(value_type==0) return BigDecimal(0.0l);
+if(val.value_type==0) return BigDecimal(value_type);
+}
+if(val.mantissa==0) return BigDecimal(static_cast<unsigned char>(4)); 
+BigDecimal copy(*this);
+bool sametype = (signbit(copy.exponent)==signbit(val.exponent));
+copy.mantissa/=val.mantissa;
+copy.exponent-=val.exponent;
+if(!sametype){
+if(signbit(exponent)&&copy.exponent<0){
+copy.mantissa=0;
+copy.exponent=0;
+} 
+}
+
 copy.mantissaFix();
 return copy;
 }
