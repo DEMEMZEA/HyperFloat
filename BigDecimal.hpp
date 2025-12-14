@@ -1,5 +1,6 @@
 #ifndef BIGDECIMAL_HPP
 #define BIGDECIMAL_HPP
+#include <fcntl.h>
 #include <math.h>
 #include <utility>
 
@@ -7,9 +8,16 @@ class BigDecimal{
 private:
 long double mantissa;
 long long int exponent;
+constexpr static long double TEN{10};
+constexpr static long double TWO{2};
 constexpr static long double sqrt_10{3.1622776601683793319988935};
+constexpr static long double cbrt_10{};
+constexpr static long double cbrt_10_squared{};
+//yes, 1/2, 1/3, and 2/3 are easier to let coded
 constexpr static long double ln_10{2.3025850929940456840179914};
 constexpr static long double l2_10{3.3219280948873623478703194};
+constexpr static long double E{2.7182818284590452353602874},e{2.7182818284590452353602874};
+constexpr static long double PI{3.1415926535897932384626433},pi{3.1415926535897932384626433},Pi{3.1415926535897932384626433}; // pI is not a valid way of writing this number
 unsigned char value_type{0};
 //0: normal BigDecimal
 //1: +infinity
@@ -25,8 +33,8 @@ static inline short int rounding_type{0};
 
 //Anything outside this range: WILL NOT ROUND!! BEWARE
 public:
-// long double get_mantissa()const{return this->mantissa;};
-// long long int get_exponent()const{return this->exponent;};
+// long double get_mantissa() const{return this->mantissa;};
+// long long int get_exponent() const{return this->exponent;};
 BigDecimal();
 BigDecimal(unsigned long long int value);
 BigDecimal(long long int value);
@@ -42,32 +50,51 @@ BigDecimal operator +(const BigDecimal&) const;
 BigDecimal operator -(const BigDecimal&) const;
 BigDecimal operator *(const BigDecimal&) const;
 BigDecimal operator /(const BigDecimal&) const;
+BigDecimal operator %(const BigDecimal&) const;
 BigDecimal operator ^(const BigDecimal&) const;
 BigDecimal operator ++();
 BigDecimal operator ++(int);
 BigDecimal operator --();
 BigDecimal operator --(int);
-BigDecimal& operator =(BigDecimal&);
-BigDecimal& operator +=(BigDecimal&);
-BigDecimal& operator -=(BigDecimal&);
-BigDecimal& operator *=(BigDecimal&);
-BigDecimal& operator /=(BigDecimal&);
-BigDecimal& operator ^=(BigDecimal&);
+BigDecimal& operator =(const BigDecimal&);
+BigDecimal& operator +=(const BigDecimal&);
+BigDecimal& operator -=(const BigDecimal&);
+BigDecimal& operator *=(const BigDecimal&);
+BigDecimal& operator /=(const BigDecimal&);
+BigDecimal& operator %=(const BigDecimal&);
+BigDecimal& operator ^=(const BigDecimal&);
 // bool operator >(BigDecimal&) const;
 // bool operator >=(BigDecimal&) const;
-// bool operator ==(BigDecimal&) const;
+bool operator ==(const BigDecimal&) const;
 // bool operator <=(BigDecimal&) const;
 // bool operator <(BigDecimal&) const;
-std::partial_ordering operator <=>(BigDecimal&) const;
+std::partial_ordering operator <=>(const BigDecimal&) const;
 void mantissaFix();
-BigDecimal add(BigDecimal& val) const;
-BigDecimal plus(BigDecimal& val) const;
-BigDecimal subtract(BigDecimal& val) const;
-BigDecimal minus(BigDecimal& val) const;
-BigDecimal sub(BigDecimal& val) const;
-BigDecimal multiply(BigDecimal& val) const;
-BigDecimal times(BigDecimal& val) const;
-BigDecimal prod(BigDecimal& val) const;
+void mantissaSingleFix(); // when you're sure abs(mantissa) is between 0.1 and 100
+bool isNaN() const;
+bool isFinite() const;
+long double log10() const;
+long double ln() const;
+long double log2() const;
+long double log(long double base=10.0l) const;
+long double log(const BigDecimal& val) const;
+long double toNumber() const;
+BigDecimal add(const BigDecimal& val) const;
+BigDecimal plus(const BigDecimal& val) const;
+BigDecimal subtract(const BigDecimal& val) const;
+BigDecimal minus(const BigDecimal& val) const;
+BigDecimal sub(const BigDecimal& val) const;
+BigDecimal multiply(const BigDecimal& val) const;
+BigDecimal times(const BigDecimal& val) const;
+BigDecimal prod(const BigDecimal& val) const;
+BigDecimal divided(const BigDecimal& val) const;
+BigDecimal div(const BigDecimal& val) const;
+BigDecimal pow(const BigDecimal& val) const;
+BigDecimal exp(const BigDecimal& val) const;
+BigDecimal exponentiate(const BigDecimal& val) const;
+BigDecimal sqrt() const;
+BigDecimal cbrt() const;
+BigDecimal square() const;
 };
 
 #endif

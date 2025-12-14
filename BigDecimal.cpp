@@ -1,35 +1,93 @@
 #include "BigDecimal.hpp"
+#include <cfloat>
 #include <cmath>
 #include <compare>
 #include <cstdlib>
-
+#include <climits>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 void BigDecimal::mantissaFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
-if(abs(mantissa)>=10){
-int l = log10(abs(mantissa));
-mantissa/=pow(10,l);
-exponent+=l;
-if(exponent<0){
+long double mantissa_abs = abs(mantissa);
+if(mantissa_abs>=1.0l&&mantissa_abs<10.0l) return;
+int l = floor(std::log10(mantissa_abs));
+if(l>(LLONG_MAX-exponent)&&(exponent>=0)){
 value_type=1+signbit(mantissa);
 mantissa=0;
 exponent=0;
-};
 return;
 }
-else if(abs(mantissa)<1){
-int l = -log10(abs(mantissa));
-mantissa*=pow(10,l);
-exponent-=l;
-if(exponent>0){
+if(l<(LLONG_MIN-exponent)&&(exponent<=0)){
 mantissa=0;
 exponent=0;
-};
 return;
 }
+mantissa/=std::pow(10,l);
+exponent+=l;
 return;
+}
+
+void BigDecimal::mantissaSingleFix(){
+if(value_type) return;
+if(mantissa==0.0l) return;
+long double mantissa_abs = abs(mantissa);
+bool sign = signbit(exponent);
+if(mantissa_abs>=10){
+if(exponent==LLONG_MAX){
+value_type=1+signbit(mantissa);
+mantissa=0;
+exponent=0;
+return;
+}
+mantissa/=10;
+exponent++;
+}
+else if(mantissa_abs<1){
+if(exponent==LLONG_MIN){
+mantissa=0;
+exponent=0;
+return;
+}
+mantissa*=10;
+exponent--;
+}
+}
+
+bool BigDecimal::isNaN()const{
+return value_type==4;
+}
+
+bool BigDecimal::isFinite()const{
+return value_type!=0;
+}
+
+long double BigDecimal::log10()const{
+return std::log10(mantissa)+exponent;
+}
+
+long double BigDecimal::ln()const{
+return ln_10*log10();
+}
+
+long double BigDecimal::log2()const{
+return l2_10*log10();
+}
+
+long double BigDecimal::log(long double base)const{
+if(base==TEN) return log10();
+if(base==E) return ln();
+if(base==TWO) return log2();
+return (std::log10(mantissa)+exponent)/std::log10(base);
+}
+
+long double BigDecimal::log(const BigDecimal& val) const{
+return log10()/val.log10();
+}
+
+long double BigDecimal::toNumber() const{
+if(exponent>LDBL_MAX_10_EXP) return HUGE_VALL;
+return mantissa*powl(10l,exponent); // might still return infinity
 }
 
 BigDecimal::BigDecimal():mantissa(0),exponent(0){};
@@ -50,9 +108,22 @@ mantissaFix();
 }
 
 BigDecimal::BigDecimal(long double mantissa, unsigned long long int exponent): mantissa(mantissa),exponent(exponent){
-if(exponent<0){
-mantissa=0;
-exponent=0;
+if(this->exponent<0){
+this->mantissa=0;
+this->exponent=0;
+value_type=POSITIVE_INFINITY_TYPE;
+}
+mantissaFix();
+}
+
+BigDecimal::BigDecimal(std::pair<long double, long long int> pair): mantissa(pair.first),exponent(pair.second){
+mantissaFix();
+}
+
+BigDecimal::BigDecimal(std::pair<long double, unsigned long long int>pair): mantissa(pair.first),exponent(pair.second){
+if(this->exponent<0){
+this->mantissa=0;
+this->exponent=0;
 value_type=POSITIVE_INFINITY_TYPE;
 }
 mantissaFix();
@@ -87,9 +158,9 @@ long long int diff = exponent-val.exponent;
 BigDecimal copy(*this);
 if(diff>20) return copy;
 if(diff<-20) return val;
-copy.mantissa*=pow(10,diff);
+copy.mantissa*=std::pow(10,diff);
 copy.mantissa+=val.mantissa;
-copy.mantissa/=pow(10,diff);
+copy.mantissa/=std::pow(10,diff);
 copy.mantissaFix();
 return copy;
 }
@@ -120,7 +191,7 @@ copy.mantissa=0;
 copy.exponent=0;
 }
 }
-copy.mantissaFix();
+copy.mantissaSingleFix();
 return copy;
 }
 
@@ -136,17 +207,54 @@ bool sametype = (signbit(copy.exponent)==signbit(val.exponent));
 copy.mantissa/=val.mantissa;
 copy.exponent-=val.exponent;
 if(!sametype){
-if(signbit(exponent)&&copy.exponent<0){
+if(signbit(exponent)&&copy.exponent>0){
 copy.mantissa=0;
 copy.exponent=0;
-} 
 }
-
-copy.mantissaFix();
+else if(copy.exponent<0){
+copy.value_type=1+signbit(mantissa);
+copy.mantissa=0;
+copy.exponent=0;
+}
+}
+copy.mantissaSingleFix();
 return copy;
 }
 
-std::partial_ordering BigDecimal::operator<=>(BigDecimal& val) const{
+BigDecimal BigDecimal::operator%(const BigDecimal& val) const{
+if(value_type||val.value_type){
+if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4));
+return BigDecimal();
+}
+long long int diff = exponent-val.exponent;
+if(0>diff) return *this;
+if(diff>25) return BigDecimal();
+auto ret=BigDecimal(fmod(mantissa*std::pow(10,diff),val.mantissa),exponent-diff);
+ret.mantissaFix();
+return ret;
+}
+
+BigDecimal BigDecimal::operator^(const BigDecimal& val) const{
+if(value_type||val.value_type){
+if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4));
+if(value_type==1) return BigDecimal(value_type);
+if(value_type==2&&(val%2ull)==BigDecimal(1ull)) return BigDecimal(static_cast<unsigned char>(2));
+if(value_type==2&&(val%2ull)==BigDecimal(0ull)) return BigDecimal(static_cast<unsigned char>(1));
+}
+BigDecimal copy(*this);
+long double newExp = copy.log10()*val.toNumber();
+if(newExp-LLONG_MAX>1) return BigDecimal(static_cast<unsigned char>(1)); 
+if(0>newExp-LLONG_MIN) return BigDecimal();
+copy.exponent=floor(newExp);
+copy.mantissa=std::pow(10,fmodl(newExp, 1));
+return copy;
+}
+
+bool BigDecimal::operator==(const BigDecimal& other) const {
+return (*this <=> other) == 0;// or is_eq(*this <=> other)
+}
+
+std::partial_ordering BigDecimal::operator<=>(const BigDecimal& val) const{
 
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return std::partial_ordering::unordered;
@@ -156,7 +264,7 @@ if(value_type==2||val.value_type==1) return std::partial_ordering::less;
 }
 //incredible math hacking
 int signthis = (mantissa>0)-(mantissa<0);
-int signval  = (val.mantissa>0)-(val.mantissa<0);
+int signval= (val.mantissa>0)-(val.mantissa<0);
 if(signthis>signval) return std::partial_ordering::greater;
 if(signval>signthis) return std::partial_ordering::less;
 //their signs must be equal
@@ -166,40 +274,148 @@ return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long dou
 // return exponent==val.exponent? mantissa<=>val.mantissa : exponent<=>val.exponent;
 }
 
+BigDecimal BigDecimal::operator++(){
+mantissa+=std::pow(10,exponent);
+return *this;
+}
 
+BigDecimal BigDecimal::operator++(int){
+BigDecimal copy(*this);
+++(*this);
+return copy;
+}
 
-BigDecimal BigDecimal::add(BigDecimal& val) const{
+BigDecimal BigDecimal::operator--(){
+mantissa-=std::pow(10,exponent);
+return *this;
+}
+
+BigDecimal BigDecimal::operator--(int){
+BigDecimal copy(*this);
+--(*this);
+return copy;
+}
+
+BigDecimal& BigDecimal::operator=(const BigDecimal& val){
+value_type=val.value_type;
+mantissa=val.mantissa;
+exponent=val.exponent;
+return (*this);
+}
+
+BigDecimal& BigDecimal::operator+=(const BigDecimal& val){
+*this = *this + val;
+return*this;
+}
+
+BigDecimal& BigDecimal::operator-=(const BigDecimal& val){
+*this = *this - val;
+return*this;
+}
+
+BigDecimal& BigDecimal::operator*=(const BigDecimal& val){
+*this = *this * val;
+return*this;
+}
+
+BigDecimal& BigDecimal::operator/=(const BigDecimal& val){
+*this = *this / val;
+return*this;
+}
+
+BigDecimal& BigDecimal::operator%=(const BigDecimal& val){
+*this = *this % val;
+return*this;
+}
+
+BigDecimal& BigDecimal::operator^=(const BigDecimal& val){
+*this = *this ^ val;
+return*this;
+}
+
+BigDecimal BigDecimal::add(const BigDecimal& val) const{
 return (*this)+(val);
 }
-BigDecimal BigDecimal::plus(BigDecimal& val) const{
+BigDecimal BigDecimal::plus(const BigDecimal& val) const{
 return (*this)+(val);
 }
 
 
 
-BigDecimal BigDecimal::subtract(BigDecimal& val) const{
+BigDecimal BigDecimal::subtract(const BigDecimal& val) const{
 return (*this)-(val);
 }
-BigDecimal BigDecimal::minus(BigDecimal& val) const{
+BigDecimal BigDecimal::minus(const BigDecimal& val) const{
 return (*this)-(val);
 }
-BigDecimal BigDecimal::sub(BigDecimal& val) const{
+BigDecimal BigDecimal::sub(const BigDecimal& val) const{
 return (*this)-(val);
 }
 
 
 
-BigDecimal BigDecimal::multiply(BigDecimal& val) const{
+BigDecimal BigDecimal::multiply(const BigDecimal& val) const{
 return (*this)*(val);
 }
-BigDecimal BigDecimal::times(BigDecimal& val) const{
+BigDecimal BigDecimal::times(const BigDecimal& val) const{
 return (*this)*(val);
 }
-BigDecimal BigDecimal::prod(BigDecimal& val) const{
+BigDecimal BigDecimal::prod(const BigDecimal& val) const{
 return (*this)*(val);
 }
 
 
+
+BigDecimal BigDecimal::divided(const BigDecimal& val) const{
+return (*this)/(val);
+}
+BigDecimal BigDecimal::div(const BigDecimal& val) const{
+return (*this)/(val);
+}
+
+
+
+BigDecimal BigDecimal::pow(const BigDecimal& val) const{
+return (*this)^(val);
+}
+BigDecimal BigDecimal::exp(const BigDecimal& val) const{
+return (*this)^(val);
+}
+BigDecimal BigDecimal::exponentiate(const BigDecimal& val) const{
+return (*this)^(val);
+}
+
+
+
+BigDecimal BigDecimal::sqrt() const{
+BigDecimal copy(*this);
+bool mult_sqrt_10 = copy.exponent&1;
+copy.exponent/=2;
+copy.mantissa=(mult_sqrt_10?sqrt_10:1)*(std::sqrtl(copy.mantissa));
+return copy;
+}
+
+BigDecimal BigDecimal::cbrt() const{
+if(0>mantissa) return -((-*this).cbrt());
+const long double values[3]={1,cbrt_10,cbrt_10_squared};
+BigDecimal copy(*this);
+int mod3 = copy.exponent%3;
+if(0>mod3) mod3+=3;
+copy.mantissa = std::cbrtl(copy.mantissa)*values[mod3];
+copy.exponent/=3;
+return copy;
+}
+
+BigDecimal BigDecimal::square() const{
+BigDecimal copy(*this);
+copy.exponent*=2;
+copy.mantissa*=copy.mantissa;
+if(copy.mantissa>=10){
+copy.mantissa/=10;
+copy.exponent++;
+}
+return copy;
+}
 /*¹*/
 // explanation for this weird magic:
 // if both are of different types, this will resunt on a 1.
