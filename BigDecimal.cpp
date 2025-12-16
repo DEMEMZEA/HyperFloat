@@ -1,19 +1,15 @@
 #include "BigDecimal.hpp"
-#include <cfloat>
 #include <cmath>
-#include <compare>
-#include <cstdlib>
-#include <climits>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 void BigDecimal::mantissaFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
-long double mantissa_abs = abs(mantissa);
+long double mantissa_abs = std::abs(mantissa);
 if(mantissa_abs>=1.0l&&mantissa_abs<10.0l) return;
-int l = floor(std::log10(mantissa_abs));
+int l = std::floor(std::log10(mantissa_abs));
 if(l>(LLONG_MAX-exponent)&&(exponent>=0)){
-value_type=1+signbit(mantissa);
+value_type=1+std::signbit(mantissa);
 mantissa=0;
 exponent=0;
 return;
@@ -31,11 +27,11 @@ return;
 void BigDecimal::mantissaSingleFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
-long double mantissa_abs = abs(mantissa);
-bool sign = signbit(exponent);
+long double mantissa_abs = std::abs(mantissa);
+bool sign = std::signbit(exponent);
 if(mantissa_abs>=10){
 if(exponent==LLONG_MAX){
-value_type=1+signbit(mantissa);
+value_type=1+std::signbit(mantissa);
 mantissa=0;
 exponent=0;
 return;
@@ -175,18 +171,18 @@ if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4
 return BigDecimal(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
 }
 BigDecimal copy(*this);
-bool sametype = (signbit(copy.exponent)==signbit(val.exponent)); 
-// if sametype then signbit(exponent)==signbit(copy's end exponent) must be true, else there's been an under/overflow
+bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent)); 
+// if sametype then std::signbit(exponent)==std::signbit(copy's end exponent) must be true, else there's been an under/overflow
 copy.mantissa*=val.mantissa; 
 copy.exponent+=val.exponent;
 if(sametype){
-if(signbit(exponent)&&!signbit(copy.exponent)){
+if(std::signbit(exponent)&&!std::signbit(copy.exponent)){
 copy.mantissa = 0;
 copy.exponent = 0;
-copy.value_type = 2+signbit(copy.mantissa);
+copy.value_type = 2+std::signbit(copy.mantissa);
 return copy;
 }
-if(!signbit(exponent)&&signbit(copy.exponent)){
+if(!std::signbit(exponent)&&std::signbit(copy.exponent)){
 copy.mantissa=0;
 copy.exponent=0;
 }
@@ -203,16 +199,16 @@ if(val.value_type==0) return BigDecimal(value_type);
 }
 if(val.mantissa==0) return BigDecimal(static_cast<unsigned char>(4)); 
 BigDecimal copy(*this);
-bool sametype = (signbit(copy.exponent)==signbit(val.exponent));
+bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent));
 copy.mantissa/=val.mantissa;
 copy.exponent-=val.exponent;
 if(!sametype){
-if(signbit(exponent)&&copy.exponent>0){
+if(std::signbit(exponent)&&copy.exponent>0){
 copy.mantissa=0;
 copy.exponent=0;
 }
 else if(copy.exponent<0){
-copy.value_type=1+signbit(mantissa);
+copy.value_type=1+std::signbit(mantissa);
 copy.mantissa=0;
 copy.exponent=0;
 }
@@ -245,7 +241,7 @@ BigDecimal copy(*this);
 long double newExp = copy.log10()*val.toNumber();
 if(newExp-LLONG_MAX>1) return BigDecimal(static_cast<unsigned char>(1)); 
 if(0>newExp-LLONG_MIN) return BigDecimal();
-copy.exponent=floor(newExp);
+copy.exponent=std::floor(newExp);
 copy.mantissa=std::pow(10,fmodl(newExp, 1));
 return copy;
 }
@@ -270,29 +266,36 @@ if(signval>signthis) return std::partial_ordering::less;
 //their signs must be equal
 if(mantissa==0) return std::partial_ordering::equivalent;
 return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long double>(val.exponent)-(1/val.mantissa));
-// if(signbit(mantissa))
+// if(std::signbit(mantissa))
 // return exponent==val.exponent? mantissa<=>val.mantissa : exponent<=>val.exponent;
 }
 
+
 BigDecimal BigDecimal::operator++(){
 mantissa+=std::pow(10,exponent);
+mantissaFix();
 return *this;
 }
 
 BigDecimal BigDecimal::operator++(int){
 BigDecimal copy(*this);
 ++(*this);
+mantissaFix();
+copy.mantissaFix();
 return copy;
 }
 
 BigDecimal BigDecimal::operator--(){
 mantissa-=std::pow(10,exponent);
+mantissaFix();
 return *this;
 }
 
 BigDecimal BigDecimal::operator--(int){
 BigDecimal copy(*this);
 --(*this);
+mantissaFix();
+copy.mantissaFix();
 return copy;
 }
 
@@ -414,6 +417,56 @@ if(copy.mantissa>=10){
 copy.mantissa/=10;
 copy.exponent++;
 }
+return copy;
+}
+
+BigDecimal BigDecimal::floor() const{
+BigDecimal copy(*this);
+if(0.0l>copy) return -(-copy.ceil());
+if(copy%1ull==0ull) return copy;
+copy-=copy%1ull;
+return copy;
+}
+
+BigDecimal BigDecimal::ceil() const{
+BigDecimal copy(*this);
+if(0.0l>copy) return -(-copy.floor());
+if(copy%1ull==0ull) return copy;
+copy-=copy%1ull;
+copy++;
+return copy;
+}
+
+BigDecimal BigDecimal::round(short int rounding_type) const{
+BigDecimal copy(*this);
+auto m1 = copy%1ull;
+switch (rounding_type) {
+case 0:
+if(0.0l>m1) m1++;
+if(m1>=0.5l) copy = copy.ceil();
+else copy=copy.floor();
+break;
+case 1:
+if(0.0l>m1) m1++;
+if(m1>0.5l) copy = copy.ceil();
+else copy=copy.floor();
+break;
+case 2:
+if(std::signbit(copy.mantissa)) copy = copy.floor();
+else copy = copy.ceil();
+break;
+case 3:
+if(std::signbit(copy.mantissa)) copy = copy.ceil();
+else copy = copy.floor();
+break;
+case 4:
+copy=(copy/2ull).round(0)*2ull;
+break;
+case 5:
+copy = (copy+1ull).round(4)-1ull;
+break;
+}
+
 return copy;
 }
 /*¹*/

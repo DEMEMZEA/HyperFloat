@@ -1,8 +1,6 @@
 #ifndef BIGDECIMAL_HPP
 #define BIGDECIMAL_HPP
-#include <fcntl.h>
-#include <math.h>
-#include <utility>
+#include <bits/stdc++.h>
 
 class BigDecimal{
 private:
@@ -26,8 +24,8 @@ unsigned char value_type{0};
 static inline short int rounding_type{0};
 //0: rounds to nearest integer, #.5 goes to #+1.
 //1: rounds to nearest integer, #.5 goes to #. 
-//2: rounds to nearest integer, #.5 goes to #+1 iff #>0.
-//3: rounds to nearest integer, #.5 goes to # iff #>0.
+//2: rounds to nearest integer at least as far away from 0 as #
+//3: rounds to nearest integer at least as close to 0 as #
 //4: rounds to nearest even, except if x is odd integer.
 //5: rounds to nearest odd, except if x is even integer.
 
@@ -95,6 +93,9 @@ BigDecimal exponentiate(const BigDecimal& val) const;
 BigDecimal sqrt() const;
 BigDecimal cbrt() const;
 BigDecimal square() const;
+BigDecimal floor() const;
+BigDecimal ceil() const;
+BigDecimal round(short int=BigDecimal::rounding_type) const;
 };
 
 #endif
