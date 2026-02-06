@@ -247,7 +247,7 @@ return copy;
 }
 
 bool BigDecimal::operator==(const BigDecimal& other) const {
-return (*this <=> other) == 0;// or is_eq(*this <=> other)
+return (*this <=> other) == 0;
 }
 
 std::partial_ordering BigDecimal::operator<=>(const BigDecimal& val) const{

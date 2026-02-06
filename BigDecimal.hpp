@@ -9,8 +9,8 @@ long long int exponent;
 constexpr static long double TEN{10};
 constexpr static long double TWO{2};
 constexpr static long double sqrt_10{3.1622776601683793319988935};
-constexpr static long double cbrt_10{};
-constexpr static long double cbrt_10_squared{};
+constexpr static long double cbrt_10{2.1544346900318837217592935};
+constexpr static long double cbrt_10_squared{4.6415888336127788924100763};
 //yes, 1/2, 1/3, and 2/3 are easier to let coded
 constexpr static long double ln_10{2.3025850929940456840179914};
 constexpr static long double l2_10{3.3219280948873623478703194};
