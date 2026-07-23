@@ -1,6 +1,18 @@
 #include "BigDecimal.hpp"
-#include <cmath>
+#include <string>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
+
+std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
+os << val.toString();
+return os;
+}
+
+std::istream& operator>>(std::istream& is, BigDecimal& val){
+std::string transform_string;
+is >> transform_string;
+val = BigDecimal(transform_string);
+return is;
+}
 
 void BigDecimal::mantissaFix(){
 if(value_type) return;
@@ -86,7 +98,29 @@ if(exponent>LDBL_MAX_10_EXP) return HUGE_VALL;
 return mantissa*powl(10l,exponent); // might still return infinity
 }
 
+std::string BigDecimal::toString() const{
+if(value_type){
+switch (value_type) {
+case 1:
+return "+Infinity";
+break;
+case 2:
+return "-Infinity";
+break;
+case 4:
+return "NaN";
+break;
+}
+}
+std::string ret;
+if(std::abs(exponent)>=BigDecimal::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(BigDecimal::precision_digits?BigDecimal::precision_digits+2:1))+'e'+(exponent>0?'+':'-')+std::to_string(exponent);
+ret = std::format("{:.35Lf}", (exponent>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
+if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+BigDecimal::precision_digits?BigDecimal::precision_digits:-1);
+return ret;
+}
+
 BigDecimal::BigDecimal():mantissa(0),exponent(0){};
+
 BigDecimal::BigDecimal(unsigned long long int value):mantissa(value),exponent(0){
 mantissaFix();
 }
@@ -129,6 +163,34 @@ BigDecimal::BigDecimal(const BigDecimal& copied){
 exponent=copied.exponent;
 mantissa=copied.mantissa;
 mantissaFix();
+}
+
+
+BigDecimal::BigDecimal(std::string string_representation){
+int place{0};
+if(string_representation.contains('E')){
+place = string_representation.find('E');
+if(string_representation.size()-1==place){
+value_type=4;
+return;
+}
+mantissa = place?std::stold(string_representation.substr(0,place)):1;
+if(string_representation[place+1]=='+') place++;
+exponent = std::stoll(string_representation.substr(place+1));
+return;
+}
+if(string_representation.contains('e')){
+place = string_representation.find('e');
+if(string_representation.size()-1==place){
+value_type=4;
+return;
+}
+mantissa = place?std::stold(string_representation.substr(0,place)):1;
+if(string_representation[place+1]=='+') place++;
+exponent = std::stoll(string_representation.substr(place+1));
+return;
+}
+*this = BigDecimal(std::stold(string_representation));
 }
 
 BigDecimal BigDecimal::operator-() const{
