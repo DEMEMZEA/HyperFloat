@@ -1,4 +1,5 @@
 #include "BigDecimal.hpp"
+#include <cmath>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
@@ -217,11 +218,12 @@ return BigDecimal(value_type);
 }
 long long int diff = exponent-val.exponent;
 BigDecimal copy(*this);
-if(diff>35) return copy;
-if(diff<-35) return val;
-copy.mantissa*=std::pow(10,diff);
+if(diff>=35) return copy;
+if(diff<=-35) return val;
+long double multiplier = (diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)];
+copy.mantissa*=multiplier;
 copy.mantissa+=val.mantissa;
-copy.mantissa/=std::pow(10,diff);
+copy.mantissa/=multiplier;
 copy.mantissaFix();
 return copy;
 }
@@ -288,10 +290,10 @@ if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4
 return BigDecimal();
 }
 long long int diff = exponent-val.exponent;
-if(0>diff) return *this;
-if(diff>25) return BigDecimal();
-auto ret=BigDecimal(fmod(mantissa*std::pow(10,diff),val.mantissa),exponent-diff);
-ret.mantissaFix();
+if(0>diff) return (*this);
+if(diff>=35) return BigDecimal();
+const auto preRet{fmodl(mantissa*(diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
+auto ret=BigDecimal(preRet>=0?preRet:preRet+std::abs(val.mantissa),exponent-diff);
 return ret;
 }
 
@@ -354,15 +356,25 @@ return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long dou
 // return exponent==val.exponent? mantissa<=>val.mantissa : exponent<=>val.exponent;
 }
 
+BigDecimal::operator bool() const{
+return value_type!=4&&mantissa;
+}
 
 BigDecimal BigDecimal::operator++(){
-if(std::abs(exponent)>=35)return *this;
+if(value_type) return (*this);
+if(exponent>=35) return (*this);
+if(exponent<=-35){
+exponent=0;
+mantissa=1;
+return (*this);
+} 
 mantissa+=(exponent<=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)];
 mantissaFix();
-return *this;
+return (*this);
 }
 
 BigDecimal BigDecimal::operator++(int){
+if(value_type) return (*this);
 BigDecimal copy(*this);
 ++(*this);
 mantissaFix();
@@ -370,12 +382,20 @@ return copy;
 }
 
 BigDecimal BigDecimal::operator--(){
-mantissa-=std::pow(10,-exponent);
+if(value_type) return (*this);
+if(exponent>=35) return (*this);
+if(exponent<=-35){
+exponent=0;
+mantissa=-1;
+return (*this);
+} 
+mantissa-=(exponent<=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)];
 mantissaFix();
-return *this;
+return (*this);
 }
 
 BigDecimal BigDecimal::operator--(int){
+if(value_type) return (*this);
 BigDecimal copy(*this);
 --(*this);
 mantissaFix();
@@ -522,16 +542,22 @@ return copy;
 }
 
 BigDecimal& BigDecimal::toInverse(){
-if(std::abs(mantissa)==1){exponent*=-1;return *this;}
+if(std::abs(mantissa)==1){exponent*=-1;return (*this);}
 exponent=-1-exponent;
 mantissa=10/mantissa;
 mantissaSingleFix();
-return *this;
+return (*this);
+}
+
+BigDecimal BigDecimal::abs() const{
+BigDecimal copy(*this);
+if(std::signbit(copy.mantissa)) copy.mantissa*=-1;
+return copy;
 }
 
 BigDecimal BigDecimal::floor() const{
 BigDecimal copy(*this);
-if(0.0l>copy) return -(-copy.ceil());
+if(0.0l>copy) return -((-copy).ceil());
 if(copy%1ull==0ull) return copy;
 copy-=copy%1ull;
 return copy;
@@ -539,7 +565,7 @@ return copy;
 
 BigDecimal BigDecimal::ceil() const{
 BigDecimal copy(*this);
-if(0.0l>copy) return -(-copy.floor());
+if(0.0l>copy) return -((-copy).floor());
 if(copy%1ull==0ull) return copy;
 copy-=copy%1ull;
 copy++;
@@ -547,57 +573,62 @@ return copy;
 }
 
 BigDecimal BigDecimal::round(short int rounding_type, short int rounding_subtype) const{
-BigDecimal copy(*this);
-auto m1 = copy%1ull;
+if(exponent>=35) return (*this);
+if(*this==*this+1) return (*this);
+if(exponent<=-35&&rounding_type!=3&&rounding_type!=5) return BigDecimal();
+BigDecimal m1 = (*this)%1ull;
+if(m1==0&&rounding_type!=3&&rounding_type!=4) return (*this);
+BigDecimal m2 = (*this)%2ull;
 switch (rounding_type) {
+default:
 case 0:
-if(0.0l>m1) m1++;
-if(m1>=0.5l) copy = copy.ceil();
-else copy=copy.floor();
-break;
+if(m1>0.5L) return ceil();
+if(m1<0.5L) return floor();
+switch (rounding_subtype) {
+default:
+case 1: return ceil();
+case 2: return floor();
+case 3: return std::signbit(mantissa)?floor():ceil();
+case 4: return std::signbit(mantissa)?ceil():floor();
+case 5: return m2==0.5L?ceil():floor();
+case 6: return m2==1.5L?ceil():floor();
+}
 case 1:
-if(0.0l>m1) m1++;
-if(m1>0.5l) copy = copy.ceil();
-else copy=copy.floor();
-break;
+return std::signbit(mantissa)?floor():ceil();
 case 2:
-if(std::signbit(copy.mantissa)) copy = copy.floor();
-else copy = copy.ceil();
-break;
+return std::signbit(mantissa)?ceil():floor();
 case 3:
-if(std::signbit(copy.mantissa)) copy = copy.ceil();
-else copy = copy.floor();
+if(m2){
+if(!m1) return (*this);
+return m2<1?ceil():floor();
+}
+switch (rounding_subtype) {
+default:
+case 0: return (*this);
+case 1: return (*this)+1;
+case 2: return (*this)-1;
+case 3: return std::signbit(mantissa)?(*this)-1:(*this)+1;
+case 4: return std::signbit(mantissa)?(*this)+1:(*this)-1;
+}
 break;
 case 4:
-copy=(copy/2ull).round(0)*2ull;
-break;
-case 5:
-copy = (copy+1ull).round(4)-1ull;
+if(m2!=1){
+if(!m1) return (*this);
+return m2>1?ceil():floor();
+}
+switch (rounding_subtype) {
+default:
+case 0: return (*this);
+case 1: return (*this)+1;
+case 2: return (*this)-1;
+case 3: return std::signbit(mantissa)?(*this)-1:(*this)+1;
+case 4: return std::signbit(mantissa)?(*this)+1:(*this)-1;
+}
 break;
 }
-
-return copy;
 }
 /*¹*/
 // explanation for this weird magic:
 // if both are of different types, this will resunt on a 1.
 // if both are of the same type, this will result on a 0.
 // then, you add it to 1, 1+1=2->negative, 1+0=1->postitive
-
-int main(){
-using namespace std::chrono;
-using namespace std;
-
-auto start = steady_clock::now();
-auto b= BigDecimal(1);
-auto two = BigDecimal(2);
-for(int i=0;i<BigDecimal::nonnegative_powers_of_10[9];i++){
-b*=2;
-if(i%1000000==999999){
-std::array<BigDecimal,3> p{b,(two^BigDecimal(i+1)),(two^(i+1))};
-long double l = BigDecimal::l10_2*(i+1);
-//cout << "at: " << i <<".Deviations from predicted log: " << abs(l-p[0].log()) <<", "<< abs(l-p[1].log()) <<", "<< abs(l-p[2].log()) << endl;
-}
-}
-cout << steady_clock::now() - start << endl;
-}

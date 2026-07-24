@@ -37,24 +37,25 @@ static inline short int rounding_type{0};
 //1: rounds to nearest integer at least as far away from 0 as #
 //2: rounds to nearest integer at least as close to 0 as #
 //3: rounds to nearest odd, if it is an even integer, check rounding_subtype
-//4: rounds to nearest even, except if x is odd integer.
-//Anything outside this range: WILL NOT ROUND!! BEWARE
+//4: rounds to nearest even, if it is an odd integer, check rounding_subtype
+//Anything outside this range: will act as if rounding type is 0
 static inline short int rounding_subtype{1};
 /*
 when rounding type is 0:
 1: round up
 2: round down
-3: round to closest to 0
-4: round to farthest from 0
-5: round to even
-6: round to odd
+3: round to farthest to 0
+4: round to closest from 0
+5: round to odd
+6: round to even
 when rounding type is 3 or 4:
 0: ignore, keep it like that
 1: round up
 2: round down
-3: round to closest to 0
-4: round to farthest from 0
+3: round to farthest to 0
+4: round to closest from 0
 */
+//Anything outside this range: will act as if rounding subtype is the smallest possible it can be.
 
 public:
 // long double get_mantissa() const{return this->mantissa;};
@@ -90,6 +91,7 @@ BigDecimal& operator -=(const BigDecimal&);
 BigDecimal& operator *=(const BigDecimal&);
 BigDecimal& operator /=(const BigDecimal&);
 BigDecimal& operator %=(const BigDecimal&);
+//Higher precision loss in
 BigDecimal& operator ^=(const BigDecimal&);
 BigDecimal& operator ^=(long long int);
 // bool operator >(BigDecimal&) const;
@@ -98,6 +100,7 @@ bool operator ==(const BigDecimal&) const;
 // bool operator <=(BigDecimal&) const;
 // bool operator <(BigDecimal&) const;
 std::partial_ordering operator <=>(const BigDecimal&) const;
+explicit operator bool()const;
 void mantissaFix();
 void mantissaSingleFix(); // when you're sure abs(mantissa) is between 0.1 and 100
 bool isNaN() const;
@@ -130,6 +133,7 @@ BigDecimal cbrt() const;
 BigDecimal square() const;
 BigDecimal inverse() const;
 BigDecimal&toInverse();
+BigDecimal abs() const;
 BigDecimal floor() const;
 BigDecimal ceil() const;
 BigDecimal round(short int=BigDecimal::rounding_type, short int=BigDecimal::rounding_subtype) const;
