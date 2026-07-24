@@ -3,23 +3,30 @@
 #include <bits/stdc++.h>
 
 class BigDecimal{
-private:
+public:
+//private:
 long double mantissa;
 long long int exponent;
 constexpr static long double TEN{10};
 constexpr static long double TWO{2};
-constexpr static long double sqrt_10{3.1622776601683793319988935};
-constexpr static long double cbrt_10{2.1544346900318837217592935};
-constexpr static long double cbrt_10_squared{4.6415888336127788924100763};
-//yes, 1/2, 1/3, and 2/3 are easier to let coded
-constexpr static long double ln_10{2.3025850929940456840179914};
-constexpr static long double l2_10{3.3219280948873623478703194};
-constexpr static long double E{2.7182818284590452353602874},e{2.7182818284590452353602874};
-constexpr static long double PI{3.1415926535897932384626433},pi{3.1415926535897932384626433},Pi{3.1415926535897932384626433}; // pI is not a valid way of writing this number
+//irrational constants must be 50 digits long when viewed as a string.
+constexpr static long double cbrt_10_squared{4.641588833612778892410076350919446576551349125011};
+constexpr static long double sqrt_10        {3.162277660168379331998893544432718533719555139325};
+constexpr static long double cbrt_10        {2.154434690031883721759293566519350495259344942192};
+constexpr static long double sqrt_2         {1.414213562373095048801688724209698078569671875376};
+constexpr static long double l2_10{3.321928094887362347870319429489390175864831393024};
+constexpr static long double ln_10{2.302585092994045684017991454684364207601101488628};
+constexpr static long double l2_e {1.442695040888963407359924681001892137426645954152};
+constexpr static long double ln_2 {0.693147180559945309417232121458176568075500134360};
+constexpr static long double l10_e{0.434294481903251827651128918916605082294397005803};
+constexpr static long double l10_2{0.301029995663981195213738894724493026768189881462};
+constexpr static long double E    {2.718281828459045235360287471352662497757247093699},e  {2.718281828459045235360287471352662497757247093699};
+constexpr static long double PI   {3.141592653589793238462643383279502884197169399375},pi {3.141592653589793238462643383279502884197169399375},Pi {3.141592653589793238462643383279502884197169399375}; // pI is not a valid way of writing this number
+constexpr static long double PHI  {1.618033988749894848204586834365638117720309179805},phi{1.618033988749894848204586834365638117720309179805},Phi{1.618033988749894848204586834365638117720309179805};
 constexpr static long double nonnegative_powers_of_10[35]{1.0L, 10.0L, 100.0L, 1000.0L, 10000.0L, 100000.0L, 1000000.0L, 10000000.0L, 100000000.0L, 1000000000.0L, 10000000000.0L, 100000000000.0L, 1000000000000.0L, 10000000000000.0L, 100000000000000.0L, 1000000000000000.0L, 10000000000000000.0L, 100000000000000000.0L, 1000000000000000000.0L, 10000000000000000000.0L, 100000000000000000000.0L, 1000000000000000000000.0L, 10000000000000000000000.0L, 100000000000000000000000.0L, 1000000000000000000000000.0L, 10000000000000000000000000.0L, 100000000000000000000000000.0L, 1000000000000000000000000000.0L, 10000000000000000000000000000.0L, 100000000000000000000000000000.0L, 1000000000000000000000000000000.0L, 10000000000000000000000000000000.0L, 100000000000000000000000000000000.0L, 1000000000000000000000000000000000.0L, 10000000000000000000000000000000000.0L};
 constexpr static long double nonpositive_powers_of_10[35]{1.0L, 0.1L, 0.01L, 0.001L, 0.0001L, 0.00001L, 0.000001L, 0.0000001L, 0.00000001L, 0.000000001L, 0.0000000001L, 0.00000000001L, 0.000000000001L, 0.0000000000001L, 0.00000000000001L, 0.000000000000001L, 0.0000000000000001L, 0.00000000000000001L, 0.000000000000000001L, 0.0000000000000000001L, 0.00000000000000000001L, 0.000000000000000000001L, 0.0000000000000000000001L, 0.00000000000000000000001L, 0.000000000000000000000001L, 0.0000000000000000000000001L, 0.00000000000000000000000001L, 0.000000000000000000000000001L, 0.0000000000000000000000000001L, 0.00000000000000000000000000001L, 0.000000000000000000000000000001L, 0.0000000000000000000000000000001L, 0.00000000000000000000000000000001L, 0.000000000000000000000000000000001L, 0.0000000000000000000000000000000001L};
 unsigned char precision_digits{6}; // how many decimal digits to show
-unsigned char absolute_rounding_exponent{3}; // when abs(exponent) is greater than X, switch to scientific notation
+unsigned char absolute_rounding_exponent{3}; // when abs(exponent) is greater than or equal to X, switch to scientific notation
 unsigned char value_type{0};
 //0: normal BigDecimal
 //1: +infinity
@@ -55,6 +62,8 @@ public:
 BigDecimal();
 BigDecimal(unsigned long long int value);
 BigDecimal(long long int value);
+BigDecimal(unsigned int value);
+BigDecimal(int value);
 BigDecimal(unsigned char value_type);
 BigDecimal(long double value);
 BigDecimal(long double mantissa, long long int exponent);
@@ -62,7 +71,7 @@ BigDecimal(long double mantissa, unsigned long long int exponent);
 BigDecimal(std::pair<long double, long long int>);
 BigDecimal(std::pair<long double, unsigned long long int>);
 BigDecimal(std::string string_representation);
-BigDecimal(const BigDecimal&);
+BigDecimal(const BigDecimal&) = default;
 BigDecimal operator -() const;
 BigDecimal operator +(const BigDecimal&) const;
 BigDecimal operator -(const BigDecimal&) const;
@@ -70,17 +79,19 @@ BigDecimal operator *(const BigDecimal&) const;
 BigDecimal operator /(const BigDecimal&) const;
 BigDecimal operator %(const BigDecimal&) const;
 BigDecimal operator ^(const BigDecimal&) const;
+BigDecimal operator ^(long long int) const;
 BigDecimal operator ++();
 BigDecimal operator ++(int);
 BigDecimal operator --();
 BigDecimal operator --(int);
-BigDecimal& operator =(const BigDecimal&);
+BigDecimal& operator = (const BigDecimal&) = default;
 BigDecimal& operator +=(const BigDecimal&);
 BigDecimal& operator -=(const BigDecimal&);
 BigDecimal& operator *=(const BigDecimal&);
 BigDecimal& operator /=(const BigDecimal&);
 BigDecimal& operator %=(const BigDecimal&);
 BigDecimal& operator ^=(const BigDecimal&);
+BigDecimal& operator ^=(long long int);
 // bool operator >(BigDecimal&) const;
 // bool operator >=(BigDecimal&) const;
 bool operator ==(const BigDecimal&) const;
@@ -111,12 +122,17 @@ BigDecimal div(const BigDecimal& val) const;
 BigDecimal pow(const BigDecimal& val) const;
 BigDecimal exp(const BigDecimal& val) const;
 BigDecimal exponentiate(const BigDecimal& val) const;
+BigDecimal pow(long long int val) const;
+BigDecimal exp(long long int val) const;
+BigDecimal exponentiate(long long int val) const;
 BigDecimal sqrt() const;
 BigDecimal cbrt() const;
 BigDecimal square() const;
+BigDecimal inverse() const;
+BigDecimal&toInverse();
 BigDecimal floor() const;
 BigDecimal ceil() const;
-BigDecimal round(short int=BigDecimal::rounding_type) const;
+BigDecimal round(short int=BigDecimal::rounding_type, short int=BigDecimal::rounding_subtype) const;
 };
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val);
