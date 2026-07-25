@@ -1,5 +1,4 @@
 #include "BigDecimal.hpp"
-#include <cmath>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
@@ -60,7 +59,7 @@ return;
 mantissa*=10;
 exponent--;
 }
-}
+} 
 
 bool BigDecimal::isNaN()const{
 return value_type==4;
@@ -360,7 +359,7 @@ BigDecimal::operator bool() const{
 return value_type!=4&&mantissa;
 }
 
-BigDecimal BigDecimal::operator++(){
+BigDecimal& BigDecimal::operator++(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
@@ -381,7 +380,7 @@ mantissaFix();
 return copy;
 }
 
-BigDecimal BigDecimal::operator--(){
+BigDecimal& BigDecimal::operator--(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
