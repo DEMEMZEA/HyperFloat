@@ -1,8 +1,9 @@
 #include "BigDecimal.hpp"
+#include <ostream>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
-os << val.toString();
+os << (std::string)(val);
 return os;
 }
 
@@ -15,7 +16,10 @@ return is;
 
 void BigDecimal::mantissaFix(){
 if(value_type) return;
-if(mantissa==0.0l) return;
+if(mantissa==0.0l){
+exponent=0;
+return;
+}
 long double mantissa_abs = std::abs(mantissa);
 if(mantissa_abs>=1.0l&&mantissa_abs<10.0l) return;
 int l = std::floor(std::log10(mantissa_abs));
@@ -39,7 +43,6 @@ void BigDecimal::mantissaSingleFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
 long double mantissa_abs = std::abs(mantissa);
-bool sign = std::signbit(exponent);
 if(mantissa_abs>=10){
 if(exponent==LLONG_MAX){
 value_type=1+std::signbit(mantissa);
@@ -60,6 +63,33 @@ mantissa*=10;
 exponent--;
 }
 } 
+
+void BigDecimal::mantissaSingleFixPositive(){
+if(value_type) return;
+if(mantissa>=10||mantissa<=-10){
+if(exponent==LLONG_MAX){
+value_type=1+std::signbit(mantissa);
+mantissa=0;
+exponent=0;
+return;
+}
+mantissa/=10;
+exponent++;
+}
+}
+
+void BigDecimal::mantissaSingleFixNegative(){
+if(value_type) return;
+if(mantissa<1||mantissa>-1){
+if(exponent==LLONG_MIN){
+mantissa=0;
+exponent=0;
+return;
+}
+mantissa*=10;
+exponent--;
+}
+}
 
 bool BigDecimal::isNaN()const{
 return value_type==4;
@@ -98,24 +128,7 @@ return mantissa*powl(10l,exponent); // might still return infinity
 }
 
 std::string BigDecimal::toString() const{
-if(value_type){
-switch (value_type) {
-case 1:
-return "+Infinity";
-break;
-case 2:
-return "-Infinity";
-break;
-case 4:
-return "NaN";
-break;
-}
-}
-std::string ret;
-if(std::abs(exponent)>=BigDecimal::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(BigDecimal::precision_digits?BigDecimal::precision_digits+2:1))+'e'+(exponent>0?'+':'-')+std::to_string(exponent);
-ret = std::format("{:.35Lf}", (exponent>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
-if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+BigDecimal::precision_digits?BigDecimal::precision_digits:-1);
-return ret;
+return (std::string)(*this);
 }
 
 BigDecimal::BigDecimal():mantissa(0),exponent(0){};
@@ -253,7 +266,7 @@ copy.mantissa=0;
 copy.exponent=0;
 }
 }
-copy.mantissaSingleFix();
+copy.mantissaSingleFixPositive();
 return copy;
 }
 
@@ -279,7 +292,7 @@ copy.mantissa=0;
 copy.exponent=0;
 }
 }
-copy.mantissaSingleFix();
+copy.mantissaSingleFixNegative();
 return copy;
 }
 
@@ -332,7 +345,11 @@ return ret;
 }
 
 bool BigDecimal::operator==(const BigDecimal& other) const {
-return (*this <=> other) == 0;
+if(value_type||other.value_type){
+if((value_type|other.value_type)&4) return false;
+return value_type==other.value_type;
+}
+return mantissa==other.mantissa&&exponent==other.exponent;
 }
 
 std::partial_ordering BigDecimal::operator<=>(const BigDecimal& val) const{
@@ -357,6 +374,27 @@ return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long dou
 
 BigDecimal::operator bool() const{
 return value_type!=4&&mantissa;
+}
+
+BigDecimal::operator std::string() const{
+if(value_type){
+switch (value_type) {
+case 1:
+return "+Infinity";
+break;
+case 2:
+return "-Infinity";
+break;
+case 4:
+return "NaN";
+break;
+}
+}
+std::string ret;
+if(std::abs(exponent)>=BigDecimal::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(BigDecimal::precision_digits?BigDecimal::precision_digits+2:1))+'e'+std::to_string(exponent);
+ret = std::format("{:.35Lf}", (exponent>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
+if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+BigDecimal::precision_digits?BigDecimal::precision_digits:-1);
+return ret;
 }
 
 BigDecimal& BigDecimal::operator++(){
@@ -536,7 +574,7 @@ BigDecimal copy(*this);
 if(std::abs(copy.mantissa)==1){copy.exponent*=-1;return copy;}
 copy.exponent=-1-copy.exponent;
 copy.mantissa=10/copy.mantissa;
-copy.mantissaSingleFix();
+copy.mantissaSingleFixNegative();
 return copy;
 }
 
@@ -544,7 +582,7 @@ BigDecimal& BigDecimal::toInverse(){
 if(std::abs(mantissa)==1){exponent*=-1;return (*this);}
 exponent=-1-exponent;
 mantissa=10/mantissa;
-mantissaSingleFix();
+mantissaSingleFixNegative();
 return (*this);
 }
 
@@ -631,3 +669,14 @@ break;
 // if both are of different types, this will resunt on a 1.
 // if both are of the same type, this will result on a 0.
 // then, you add it to 1, 1+1=2->negative, 1+0=1->postitive
+int main(){
+auto t=std::chrono::steady_clock::now();
+BigDecimal a(1);
+BigDecimal b(1);
+BigDecimal two(2), three(3);
+for(int i=0;i<1e9;i++){
+a*=two;
+b/=three;
+}
+std::cout << std::chrono::steady_clock::now()-t << std::endl;
+}
