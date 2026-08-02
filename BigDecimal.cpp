@@ -459,38 +459,216 @@ return copy;
 }
 
 BigDecimal& BigDecimal::operator+=(const BigDecimal& val){
-*this = *this + val;
-return*this;
+if(value_type||val.value_type){
+if((value_type|val.value_type)&4){
+value_type=4;
+return (*this);
+}
+if(!value_type){
+value_type=val.value_type;
+return (*this);
+}
+if(!val.value_type) return (*this);
+//both are non-0 now
+if(!(value_type&val.value_type)){
+value_type=4;
+return (*this);
+}
+return (*this);
+}
+long long int diff = exponent-val.exponent;
+if(diff>=35) return (*this);
+if(diff<=-35){
+*this = val;
+return (*this);
+}
+long double multiplier = (diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)];
+mantissa*=multiplier;
+mantissa+=val.mantissa;
+mantissa/=multiplier;
+mantissaFix();
+return (*this);
 }
 
 BigDecimal& BigDecimal::operator-=(const BigDecimal& val){
-*this = *this - val;
-return*this;
+return (*this)+=(-val);
 }
 
 BigDecimal& BigDecimal::operator*=(const BigDecimal& val){
-*this = *this * val;
-return*this;
+if(value_type||val.value_type){
+if((value_type|val.value_type)&4){
+value_type = 4;
+return (*this);
+}
+value_type = (static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
+return (*this);
+}
+if(mantissa==0||val.mantissa==0){
+mantissa=0;
+exponent=0;
+}
+long long int before_exponent{exponent};
+bool sametype = (std::signbit(exponent)==std::signbit(val.exponent)); 
+// if sametype then std::signbit(exponent)==std::signbit(copy's end exponent) must be true, else there's been an under/overflow
+mantissa*=val.mantissa; 
+exponent+=val.exponent;
+if(sametype){
+if(before_exponent<0&&exponent>=0){
+mantissa = 0;
+exponent = 0;
+value_type = 1+std::signbit(mantissa);
+return (*this);
+}
+if(before_exponent>=0&&exponent<0){
+mantissa=0;
+exponent=0;
+}
+}
+mantissaSingleFixPositive();
+return (*this);
 }
 
 BigDecimal& BigDecimal::operator/=(const BigDecimal& val){
-*this = *this / val;
-return*this;
+if(value_type||val.value_type){
+if((value_type|val.value_type)&4){
+value_type=4;
+return (*this);
+}
+if(value_type!=0&&val.value_type!=0){
+value_type=4;
+return (*this);
+}
+if(value_type==0){
+mantissa=0;
+exponent=0;
+return (*this);
+}
+if(val.value_type==0) return (*this);
+}
+if(val.mantissa==0){
+if(mantissa){
+value_type=static_cast<unsigned char>(1+std::signbit(mantissa));
+mantissa=0;
+exponent=0;
+return (*this);
+}
+value_type=4;
+mantissa=0;
+exponent=0;
+return (*this);
+} 
+long long int before_exponent{exponent};
+bool sametype = (std::signbit(exponent)==std::signbit(val.exponent));
+mantissa/=val.mantissa;
+exponent-=val.exponent;
+if(!sametype){
+if(before_exponent<0&&exponent>0){
+mantissa=0;
+exponent=0;
+}
+else if(exponent<0&&before_exponent>0){
+value_type=1+std::signbit(mantissa);
+mantissa=0;
+exponent=0;
+}
+}
+mantissaSingleFixNegative();
+return (*this);
 }
 
 BigDecimal& BigDecimal::operator%=(const BigDecimal& val){
-*this = *this % val;
-return*this;
+if(value_type||val.value_type){
+if((value_type&4)|val.value_type){
+value_type=4;
+return (*this);
+}
+mantissa=0;
+exponent=0;
+value_type=0;
+return (*this);
+}
+long long int diff = exponent-val.exponent;
+if(0>diff) return (*this);
+if(diff>=35){
+mantissa=0;
+exponent=0;
+return (*this);
+}
+const auto preRet{fmodl(mantissa*(diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
+mantissa = preRet>=0?preRet:preRet+std::abs(val.mantissa);
+exponent -= diff;
+mantissaFix();
+return (*this);
 }
 
 BigDecimal& BigDecimal::operator^=(const BigDecimal& val){
-*this = *this ^ val;
-return*this;
+if(value_type||val.value_type){
+if((value_type&4)|val.value_type){
+value_type=4;
+return (*this);
+}
+if(0>val){
+mantissa=0;
+exponent=0;
+value_type=0;
+return (*this);
+}
+if(value_type==1) return (*this);
+if(value_type==2&&(val%2ull)==BigDecimal(1ull)){
+value_type=2;
+return (*this);
+}
+if(value_type==2&&(val%2ull)==BigDecimal(0ull)){
+value_type=1;
+return (*this);
+}
+}
+long double newExp = log10()*val.toNumber();
+if(newExp-LLONG_MAX>1){
+value_type=1;
+mantissa=0;
+exponent=0;
+return (*this);
+} 
+if(0>newExp-LLONG_MIN){
+mantissa=0;
+exponent=0;
+value_type=0;
+return (*this);
+}
+exponent=std::floor(newExp);
+mantissa=std::pow(10,fmodl(newExp, 1));
+return (*this);
 }
 
 BigDecimal& BigDecimal::operator^=(long long int val){
-*this = *this ^ val;
-return*this;
+if(value_type){
+if(value_type==4) return (*this);
+if(0>val){
+mantissa=0;
+exponent=0;
+value_type=0;
+return (*this);
+}
+if(value_type==1) return (*this);
+if(value_type==2&&(val%2ll)==1ll){
+value_type=2;
+return (*this);
+}
+if(value_type==2&&(val%2ll)==0ll){
+value_type=1;
+return (*this);
+}
+}
+BigDecimal copy(*this);
+mantissa=1;
+exponent=0;
+while(val){
+if(val & 1LL)(*this)*=copy;
+val >>= 1;
+if(val)copy*=copy;
+}
+return (*this);
 }
 
 BigDecimal BigDecimal::add(const BigDecimal& val) const{
@@ -692,7 +870,7 @@ auto t=std::chrono::steady_clock::now();
 BigDecimal b(1);
 BigDecimal three(3);
 BigDecimal oneThird(three.inverse());
-for(long long int i=0;i<1e8;i++){
+for(long long int i=1;i<1e8;i++){
 b*=i;
 }
 std::cout << std::chrono::steady_clock::now()-t << std::endl << b << std::endl;
