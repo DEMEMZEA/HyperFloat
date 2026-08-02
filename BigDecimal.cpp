@@ -1,5 +1,7 @@
 #include "BigDecimal.hpp"
+#include <cmath>
 #include <ostream>
+#include <string>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
@@ -66,7 +68,7 @@ exponent--;
 
 void BigDecimal::mantissaSingleFixPositive(){
 if(value_type) return;
-if(mantissa>=10||mantissa<=-10){
+if(std::abs(mantissa)>=10){
 if(exponent==LLONG_MAX){
 value_type=1+std::signbit(mantissa);
 mantissa=0;
@@ -80,7 +82,7 @@ exponent++;
 
 void BigDecimal::mantissaSingleFixNegative(){
 if(value_type) return;
-if(mantissa<1||mantissa>-1){
+if(std::abs(mantissa)<1){
 if(exponent==LLONG_MIN){
 mantissa=0;
 exponent=0;
@@ -97,6 +99,14 @@ return value_type==4;
 
 bool BigDecimal::isFinite()const{
 return value_type!=0;
+}
+
+bool BigDecimal::isLong()const{
+if(value_type) return false;
+if(0>exponent) return false;
+if(exponent>18) return false;
+if(exponent==18&&std::abs(mantissa)>9.223372036854775808L) return false;
+return !fmodl(mantissa,BigDecimal::nonpositive_powers_of_10[exponent]);
 }
 
 long double BigDecimal::log10()const{
@@ -249,19 +259,22 @@ if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4));
 return BigDecimal(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
 }
+if(mantissa==0||val.mantissa==0){
+return BigDecimal();
+}
 BigDecimal copy(*this);
 bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent)); 
 // if sametype then std::signbit(exponent)==std::signbit(copy's end exponent) must be true, else there's been an under/overflow
 copy.mantissa*=val.mantissa; 
 copy.exponent+=val.exponent;
 if(sametype){
-if(std::signbit(exponent)&&!std::signbit(copy.exponent)){
+if(exponent<0&&copy.exponent>=0){
 copy.mantissa = 0;
 copy.exponent = 0;
-copy.value_type = 2+std::signbit(copy.mantissa);
+copy.value_type = 1+std::signbit(copy.mantissa);
 return copy;
 }
-if(!std::signbit(exponent)&&std::signbit(copy.exponent)){
+if(exponent>=0&&copy.exponent<0){
 copy.mantissa=0;
 copy.exponent=0;
 }
@@ -272,21 +285,25 @@ return copy;
 
 BigDecimal BigDecimal::operator/(const BigDecimal& val) const{
 if(value_type||val.value_type){
+if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4));
 if(value_type!=0&&val.value_type!=0) return BigDecimal(static_cast<unsigned char>(4));
-if(value_type==0) return BigDecimal(0.0l);
+if(value_type==0) return BigDecimal();
 if(val.value_type==0) return BigDecimal(value_type);
 }
-if(val.mantissa==0) return BigDecimal(static_cast<unsigned char>(4)); 
+if(val.mantissa==0){
+if(mantissa) return BigDecimal(static_cast<unsigned char>(1+std::signbit(mantissa)));
+return BigDecimal(static_cast<unsigned char>(4)); 
+} 
 BigDecimal copy(*this);
 bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent));
 copy.mantissa/=val.mantissa;
 copy.exponent-=val.exponent;
 if(!sametype){
-if(std::signbit(exponent)&&copy.exponent>0){
+if(exponent<0&&copy.exponent>0){
 copy.mantissa=0;
 copy.exponent=0;
 }
-else if(copy.exponent<0){
+else if(copy.exponent<0&&exponent>0){
 copy.value_type=1+std::signbit(mantissa);
 copy.mantissa=0;
 copy.exponent=0;
@@ -390,6 +407,7 @@ return "NaN";
 break;
 }
 }
+if(exponent<BigDecimal::absolute_rounding_exponent&&isLong()) return std::to_string((long long int)(mantissa*BigDecimal::nonnegative_powers_of_10[exponent]));
 std::string ret;
 if(std::abs(exponent)>=BigDecimal::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(BigDecimal::precision_digits?BigDecimal::precision_digits+2:1))+'e'+std::to_string(exponent);
 ret = std::format("{:.35Lf}", (exponent>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
@@ -671,12 +689,11 @@ break;
 // then, you add it to 1, 1+1=2->negative, 1+0=1->postitive
 int main(){
 auto t=std::chrono::steady_clock::now();
-BigDecimal a(1);
 BigDecimal b(1);
-BigDecimal two(2), three(3);
-for(int i=0;i<1e9;i++){
-a*=two;
-b/=three;
+BigDecimal three(3);
+BigDecimal oneThird(three.inverse());
+for(long long int i=0;i<1e8;i++){
+b*=i;
 }
-std::cout << std::chrono::steady_clock::now()-t << std::endl;
+std::cout << std::chrono::steady_clock::now()-t << std::endl << b << std::endl;
 }

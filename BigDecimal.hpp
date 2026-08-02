@@ -110,6 +110,7 @@ void mantissaSingleFixPositive(); // when you're sure abs(mantissa) is between 1
 void mantissaSingleFixNegative(); // when you're sure abs(mantissa) is between 0.1 and 1
 bool isNaN() const;
 bool isFinite() const;
+bool isLong() const;
 long double log10() const;
 long double ln() const;
 long double log2() const;
