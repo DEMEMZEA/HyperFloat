@@ -16,6 +16,18 @@ val = BigDecimal(transform_string);
 return is;
 }
 
+BigDecimal operator""_D(unsigned long long int ullint){
+return BigDecimal(ullint);
+}
+
+BigDecimal operator""_D(long double ld){
+return BigDecimal(ld);
+}
+
+BigDecimal operator""_D(const char* charptr, std::size_t size){
+return BigDecimal(std::string(charptr,size));
+}
+ 
 void BigDecimal::mantissaFix(){
 if(value_type) return;
 if(mantissa==0.0l){
@@ -94,7 +106,7 @@ exponent--;
 }
 
 bool BigDecimal::isNaN()const{
-return value_type==4;
+return value_type==NAN_TYPE;
 }
 
 bool BigDecimal::isFinite()const{
@@ -191,13 +203,16 @@ value_type=POSITIVE_INFINITY_TYPE;
 mantissaFix();
 }
 
+std::string tolower(std::string str){std::transform(str.begin(), str.end(), str.begin(),[](unsigned char c) { return std::tolower(c); });return str;}
 
 BigDecimal::BigDecimal(std::string string_representation){
+    
+std::string str = tolower(string_representation);
 int place{0};
 if(string_representation.contains('E')){
 place = string_representation.find('E');
 if(string_representation.size()-1==place){
-value_type=4;
+value_type=NAN_TYPE;
 return;
 }
 mantissa = place?std::stold(string_representation.substr(0,place)):1;
@@ -208,7 +223,7 @@ return;
 if(string_representation.contains('e')){
 place = string_representation.find('e');
 if(string_representation.size()-1==place){
-value_type=4;
+value_type=NAN_TYPE;
 return;
 }
 mantissa = place?std::stold(string_representation.substr(0,place)):1;
@@ -221,7 +236,7 @@ return;
 
 BigDecimal BigDecimal::operator-() const{
 if(value_type){
-if(value_type==4) return BigDecimal(*this);
+if(value_type==NAN_TYPE) return BigDecimal(*this);
 return BigDecimal(static_cast<unsigned char>(3-value_type));
 }
 BigDecimal copy(*this);
@@ -330,9 +345,9 @@ BigDecimal BigDecimal::operator^(const BigDecimal& val) const{
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4));
 if(0>val) return BigDecimal();
-if(value_type==1) return BigDecimal(value_type);
-if(value_type==2&&(val%2ull)==BigDecimal(1ull)) return BigDecimal(static_cast<unsigned char>(2));
-if(value_type==2&&(val%2ull)==BigDecimal(0ull)) return BigDecimal(static_cast<unsigned char>(1));
+if(value_type==POSITIVE_INFINITY_TYPE) return BigDecimal(value_type);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(1ull)) return BigDecimal(static_cast<unsigned char>(2));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(0ull)) return BigDecimal(static_cast<unsigned char>(1));
 }
 BigDecimal copy(*this);
 long double newExp = copy.log10()*val.toNumber();
@@ -345,11 +360,11 @@ return copy;
 
 BigDecimal BigDecimal::operator^(long long int val) const{
 if(value_type){
-if(value_type==4) return BigDecimal(static_cast<unsigned char>(4));
+if(value_type==NAN_TYPE) return BigDecimal(static_cast<unsigned char>(4));
 if(0>val) return BigDecimal();
-if(value_type==1) return BigDecimal(value_type);
-if(value_type==2&&(val%2ll)==1ll) return BigDecimal(static_cast<unsigned char>(2));
-if(value_type==2&&(val%2ll)==0ll) return BigDecimal(static_cast<unsigned char>(1));
+if(value_type==POSITIVE_INFINITY_TYPE) return BigDecimal(value_type);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==1ll) return BigDecimal(static_cast<unsigned char>(2));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==0ll) return BigDecimal(static_cast<unsigned char>(1));
 }
 BigDecimal copy(*this);
 BigDecimal ret(1);
@@ -374,8 +389,8 @@ std::partial_ordering BigDecimal::operator<=>(const BigDecimal& val) const{
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return std::partial_ordering::unordered;
 if(value_type==val.value_type) return std::partial_ordering::unordered;
-if(value_type==1||val.value_type==2) return std::partial_ordering::greater;
-if(value_type==2||val.value_type==1) return std::partial_ordering::less;
+if(value_type==POSITIVE_INFINITY_TYPE||val.value_type==NEGATIVE_INFINITY_TYPE) return std::partial_ordering::greater;
+if(value_type==NEGATIVE_INFINITY_TYPE||val.value_type==POSITIVE_INFINITY_TYPE) return std::partial_ordering::less;
 }
 //incredible math hacking
 int signthis = (mantissa>0)-(mantissa<0);
@@ -461,7 +476,7 @@ return copy;
 BigDecimal& BigDecimal::operator+=(const BigDecimal& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 if(!value_type){
@@ -471,7 +486,7 @@ return (*this);
 if(!val.value_type) return (*this);
 //both are non-0 now
 if(!(value_type&val.value_type)){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 return (*this);
@@ -531,11 +546,11 @@ return (*this);
 BigDecimal& BigDecimal::operator/=(const BigDecimal& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 if(value_type!=0&&val.value_type!=0){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 if(value_type==0){
@@ -552,7 +567,7 @@ mantissa=0;
 exponent=0;
 return (*this);
 }
-value_type=4;
+value_type=NAN_TYPE;
 mantissa=0;
 exponent=0;
 return (*this);
@@ -579,7 +594,7 @@ return (*this);
 BigDecimal& BigDecimal::operator%=(const BigDecimal& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 mantissa=0;
@@ -604,7 +619,7 @@ return (*this);
 BigDecimal& BigDecimal::operator^=(const BigDecimal& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
-value_type=4;
+value_type=NAN_TYPE;
 return (*this);
 }
 if(0>val){
@@ -613,19 +628,19 @@ exponent=0;
 value_type=0;
 return (*this);
 }
-if(value_type==1) return (*this);
-if(value_type==2&&(val%2ull)==BigDecimal(1ull)){
-value_type=2;
+if(value_type==POSITIVE_INFINITY_TYPE) return (*this);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(1ull)){
+value_type=NEGATIVE_INFINITY_TYPE;
 return (*this);
 }
-if(value_type==2&&(val%2ull)==BigDecimal(0ull)){
-value_type=1;
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(0ull)){
+value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
 }
 long double newExp = log10()*val.toNumber();
 if(newExp-LLONG_MAX>1){
-value_type=1;
+value_type=POSITIVE_INFINITY_TYPE;
 mantissa=0;
 exponent=0;
 return (*this);
@@ -643,20 +658,20 @@ return (*this);
 
 BigDecimal& BigDecimal::operator^=(long long int val){
 if(value_type){
-if(value_type==4) return (*this);
+if(value_type==NAN_TYPE) return (*this);
 if(0>val){
 mantissa=0;
 exponent=0;
 value_type=0;
 return (*this);
 }
-if(value_type==1) return (*this);
-if(value_type==2&&(val%2ll)==1ll){
-value_type=2;
+if(value_type==POSITIVE_INFINITY_TYPE) return (*this);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==1ll){
+value_type=NEGATIVE_INFINITY_TYPE;
 return (*this);
 }
-if(value_type==2&&(val%2ll)==0ll){
-value_type=1;
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==0ll){
+value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
 }

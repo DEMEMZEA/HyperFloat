@@ -1,6 +1,7 @@
 #ifndef BIGDECIMAL_HPP
 #define BIGDECIMAL_HPP
 #include <bits/stdc++.h>
+#include <cstddef>
 
 class BigDecimal{
 private:
@@ -147,6 +148,10 @@ BigDecimal round(short int=BigDecimal::rounding_type, short int=BigDecimal::roun
 
 std::ostream& operator<<(std::ostream& os, const BigDecimal& val);
 std::istream& operator>>(std::istream& is, BigDecimal& val);
+BigDecimal operator""_D(unsigned long long int ullint);
+BigDecimal operator""_D(long double ld);
+BigDecimal operator""_D(const char* charptr, std::size_t size);
+
 
 namespace std{
 template<>
