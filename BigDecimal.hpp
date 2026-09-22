@@ -1,7 +1,6 @@
 #ifndef BIGDECIMAL_HPP
 #define BIGDECIMAL_HPP
 #include <bits/stdc++.h>
-#include <cstddef>
 
 class BigDecimal{
 private:
