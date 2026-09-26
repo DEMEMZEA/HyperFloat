@@ -877,6 +877,7 @@ break;
 // if both are of different types, this will resunt on a 1.
 // if both are of the same type, this will result on a 0.
 // then, you add it to 1, 1+1=2->negative, 1+0=1->postitive
+/*
 int main(){
 auto t=std::chrono::steady_clock::now();
 HyperFloat b(1);
@@ -887,3 +888,4 @@ b*=i;
 }
 std::cout << std::chrono::steady_clock::now()-t << std::endl << b << std::endl;
 }
+*/
