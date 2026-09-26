@@ -205,7 +205,7 @@ std::string tolower(std::string str){std::transform(str.begin(), str.end(), str.
 HyperFloat::HyperFloat(std::string string_representation){
     
 std::string str = tolower(string_representation);
-int place{0};
+size_t place{0};
 if(string_representation.contains('E')){
 place = string_representation.find('E');
 if(string_representation.size()-1==place){
