@@ -1,8 +1,8 @@
-#ifndef BIGDECIMAL_HPP
-#define BIGDECIMAL_HPP
+#ifndef HYPERFLOAT_HPP
+#define HYPERFLOAT_HPP
 #include <bits/stdc++.h>
 
-class BigDecimal{
+class HyperFloat{
 private:
 long double mantissa;
 long long int exponent;
@@ -29,7 +29,7 @@ static inline unsigned char absolute_rounding_exponent{3}; // when abs(exponent)
 static inline unsigned char double_exponent{0}; // when log(abs(exponent)) is greater than or equal to X, switch to double scientific notation
 static inline unsigned char exponent_digits{0};
 unsigned char value_type{0};
-//0: normal BigDecimal
+//0: normal HyperFloat
 //1: +infinity
 //2: -infinity
 //4: NaN
@@ -61,46 +61,46 @@ when rounding type is 3 or 4:
 public:
 // long double get_mantissa() const{return this->mantissa;};
 // long long int get_exponent() const{return this->exponent;};
-BigDecimal();
-BigDecimal(unsigned long long int value);
-BigDecimal(long long int value);
-BigDecimal(unsigned int value);
-BigDecimal(int value);
-BigDecimal(unsigned char value_type);
-BigDecimal(long double value);
-BigDecimal(long double mantissa, long long int exponent);
-BigDecimal(long double mantissa, unsigned long long int exponent);
-BigDecimal(std::pair<long double, long long int>);
-BigDecimal(std::pair<long double, unsigned long long int>);
-BigDecimal(std::string string_representation);
-BigDecimal(const BigDecimal&) = default;
-BigDecimal operator -() const;
-BigDecimal operator +(const BigDecimal&) const;
-BigDecimal operator -(const BigDecimal&) const;
-BigDecimal operator *(const BigDecimal&) const;
-BigDecimal operator /(const BigDecimal&) const;
-BigDecimal operator %(const BigDecimal&) const;
-BigDecimal operator ^(const BigDecimal&) const;
-BigDecimal operator ^(long long int) const;
-BigDecimal& operator ++();
-BigDecimal operator ++(int);
-BigDecimal& operator --();
-BigDecimal operator --(int);
-BigDecimal& operator = (const BigDecimal&) = default;
-BigDecimal& operator +=(const BigDecimal&);
-BigDecimal& operator -=(const BigDecimal&);
-BigDecimal& operator *=(const BigDecimal&);
-BigDecimal& operator /=(const BigDecimal&);
-BigDecimal& operator %=(const BigDecimal&);
+HyperFloat();
+HyperFloat(unsigned long long int value);
+HyperFloat(long long int value);
+HyperFloat(unsigned int value);
+HyperFloat(int value);
+HyperFloat(unsigned char value_type);
+HyperFloat(long double value);
+HyperFloat(long double mantissa, long long int exponent);
+HyperFloat(long double mantissa, unsigned long long int exponent);
+HyperFloat(std::pair<long double, long long int>);
+HyperFloat(std::pair<long double, unsigned long long int>);
+HyperFloat(std::string string_representation);
+HyperFloat(const HyperFloat&) = default;
+HyperFloat operator -() const;
+HyperFloat operator +(const HyperFloat&) const;
+HyperFloat operator -(const HyperFloat&) const;
+HyperFloat operator *(const HyperFloat&) const;
+HyperFloat operator /(const HyperFloat&) const;
+HyperFloat operator %(const HyperFloat&) const;
+HyperFloat operator ^(const HyperFloat&) const;
+HyperFloat operator ^(long long int) const;
+HyperFloat& operator ++();
+HyperFloat operator ++(int);
+HyperFloat& operator --();
+HyperFloat operator --(int);
+HyperFloat& operator = (const HyperFloat&) = default;
+HyperFloat& operator +=(const HyperFloat&);
+HyperFloat& operator -=(const HyperFloat&);
+HyperFloat& operator *=(const HyperFloat&);
+HyperFloat& operator /=(const HyperFloat&);
+HyperFloat& operator %=(const HyperFloat&);
 //Higher precision loss in
-BigDecimal& operator ^=(const BigDecimal&);
-BigDecimal& operator ^=(long long int);
-// bool operator >(BigDecimal&) const;
-// bool operator >=(BigDecimal&) const;
-bool operator ==(const BigDecimal&) const;
-// bool operator <=(BigDecimal&) const;
-// bool operator <(BigDecimal&) const;
-std::partial_ordering operator <=>(const BigDecimal&) const;
+HyperFloat& operator ^=(const HyperFloat&);
+HyperFloat& operator ^=(long long int);
+// bool operator >(HyperFloat&) const;
+// bool operator >=(HyperFloat&) const;
+bool operator ==(const HyperFloat&) const;
+// bool operator <=(HyperFloat&) const;
+// bool operator <(HyperFloat&) const;
+std::partial_ordering operator <=>(const HyperFloat&) const;
 explicit operator bool()const;
 explicit operator std::string() const;
 explicit operator long double() const;
@@ -115,46 +115,46 @@ long double log10() const;
 long double ln() const;
 long double log2() const;
 long double log(long double base=10.0l) const;
-long double log(const BigDecimal& val) const;
+long double log(const HyperFloat& val) const;
 long double toNumber() const;
 std::string toString() const;
-BigDecimal add(const BigDecimal& val) const;
-BigDecimal plus(const BigDecimal& val) const;
-BigDecimal subtract(const BigDecimal& val) const;
-BigDecimal minus(const BigDecimal& val) const;
-BigDecimal sub(const BigDecimal& val) const;
-BigDecimal multiply(const BigDecimal& val) const;
-BigDecimal times(const BigDecimal& val) const;
-BigDecimal prod(const BigDecimal& val) const;
-BigDecimal divided(const BigDecimal& val) const;
-BigDecimal div(const BigDecimal& val) const;
-BigDecimal pow(const BigDecimal& val) const;
-BigDecimal exp(const BigDecimal& val) const;
-BigDecimal exponentiate(const BigDecimal& val) const;
-BigDecimal pow(long long int val) const;
-BigDecimal exp(long long int val) const;
-BigDecimal exponentiate(long long int val) const;
-BigDecimal sqrt() const;
-BigDecimal cbrt() const;
-BigDecimal square() const;
-BigDecimal inverse() const;
-BigDecimal&toInverse();
-BigDecimal abs() const;
-BigDecimal floor() const;
-BigDecimal ceil() const;
-BigDecimal round(short int=BigDecimal::rounding_type, short int=BigDecimal::rounding_subtype) const;
+HyperFloat add(const HyperFloat& val) const;
+HyperFloat plus(const HyperFloat& val) const;
+HyperFloat subtract(const HyperFloat& val) const;
+HyperFloat minus(const HyperFloat& val) const;
+HyperFloat sub(const HyperFloat& val) const;
+HyperFloat multiply(const HyperFloat& val) const;
+HyperFloat times(const HyperFloat& val) const;
+HyperFloat prod(const HyperFloat& val) const;
+HyperFloat divided(const HyperFloat& val) const;
+HyperFloat div(const HyperFloat& val) const;
+HyperFloat pow(const HyperFloat& val) const;
+HyperFloat exp(const HyperFloat& val) const;
+HyperFloat exponentiate(const HyperFloat& val) const;
+HyperFloat pow(long long int val) const;
+HyperFloat exp(long long int val) const;
+HyperFloat exponentiate(long long int val) const;
+HyperFloat sqrt() const;
+HyperFloat cbrt() const;
+HyperFloat square() const;
+HyperFloat inverse() const;
+HyperFloat&toInverse();
+HyperFloat abs() const;
+HyperFloat floor() const;
+HyperFloat ceil() const;
+HyperFloat round(short int=HyperFloat::rounding_type, short int=HyperFloat::rounding_subtype) const;
 };
 
-std::ostream& operator<<(std::ostream& os, const BigDecimal& val);
-std::istream& operator>>(std::istream& is, BigDecimal& val);
-BigDecimal operator""_D(unsigned long long int ullint);
-BigDecimal operator""_D(long double ld);
-BigDecimal operator""_D(const char* charptr, std::size_t size);
+std::ostream& operator<<(std::ostream& os, const HyperFloat& val);
+std::istream& operator>>(std::istream& is, HyperFloat& val);
+HyperFloat operator""_D(unsigned long long int ullint);
+HyperFloat operator""_D(long double ld);
+HyperFloat operator""_D(const char* charptr, std::size_t size);
 
 
 namespace std{
 template<>
-class numeric_limits<BigDecimal> {
+class numeric_limits<HyperFloat> {
 public:
 static constexpr bool is_specialized = true;
 static constexpr bool is_signed = true;
@@ -175,31 +175,31 @@ static constexpr int digits10 = numeric_limits<long double>::digits10;
 static constexpr int max_digits10 = numeric_limits<long double>::max_digits10;
 static constexpr int radix = numeric_limits<long double>::radix;
 
-static BigDecimal min() noexcept { 
-return BigDecimal(1.0L, LLONG_MIN); 
+static HyperFloat min() noexcept { 
+return HyperFloat(1.0L, LLONG_MIN); 
 }
-static BigDecimal max() noexcept { 
-return BigDecimal(9.999999999999999999999999999999999999999999999999L, LLONG_MAX); 
+static HyperFloat max() noexcept { 
+return HyperFloat(9.999999999999999999999999999999999999999999999999L, LLONG_MAX); 
 }
-static BigDecimal lowest() noexcept { 
+static HyperFloat lowest() noexcept { 
 return -max(); 
 }
-static BigDecimal epsilon() noexcept { 
-return BigDecimal(numeric_limits<long double>::epsilon(), 0LL); 
+static HyperFloat epsilon() noexcept { 
+return HyperFloat(numeric_limits<long double>::epsilon(), 0LL); 
 }
-static BigDecimal round_error() noexcept { 
-return BigDecimal(0.5L, 0LL); 
+static HyperFloat round_error() noexcept { 
+return HyperFloat(0.5L, 0LL); 
 }
-static BigDecimal infinity() noexcept { 
-return BigDecimal(static_cast<unsigned char>(1)); // POSITIVE_INFINITY_TYPE
+static HyperFloat infinity() noexcept { 
+return HyperFloat(static_cast<unsigned char>(1)); // POSITIVE_INFINITY_TYPE
 }
-static BigDecimal quiet_NaN() noexcept { 
-return BigDecimal(static_cast<unsigned char>(4)); // NAN_TYPE
+static HyperFloat quiet_NaN() noexcept { 
+return HyperFloat(static_cast<unsigned char>(4)); // NAN_TYPE
 }
-static BigDecimal signaling_NaN() noexcept { 
-return BigDecimal(static_cast<unsigned char>(4)); 
+static HyperFloat signaling_NaN() noexcept { 
+return HyperFloat(static_cast<unsigned char>(4)); 
 }
-static BigDecimal denorm_min() noexcept { 
+static HyperFloat denorm_min() noexcept { 
 return min(); 
 }
 };

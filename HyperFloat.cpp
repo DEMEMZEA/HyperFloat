@@ -1,31 +1,31 @@
-#include "BigDecimal.hpp"
+#include "HyperFloat.hpp"
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
-std::ostream& operator<<(std::ostream& os, const BigDecimal& val){
+std::ostream& operator<<(std::ostream& os, const HyperFloat& val){
 os << (std::string)(val);
 return os;
 }
 
-std::istream& operator>>(std::istream& is, BigDecimal& val){
+std::istream& operator>>(std::istream& is, HyperFloat& val){
 std::string transform_string;
 is >> transform_string;
-val = BigDecimal(transform_string);
+val = HyperFloat(transform_string);
 return is;
 }
 
-BigDecimal operator""_D(unsigned long long int ullint){
-return BigDecimal(ullint);
+HyperFloat operator""_D(unsigned long long int ullint){
+return HyperFloat(ullint);
 }
 
-BigDecimal operator""_D(long double ld){
-return BigDecimal(ld);
+HyperFloat operator""_D(long double ld){
+return HyperFloat(ld);
 }
 
-BigDecimal operator""_D(const char* charptr, std::size_t size){
-return BigDecimal(std::string(charptr,size));
+HyperFloat operator""_D(const char* charptr, std::size_t size){
+return HyperFloat(std::string(charptr,size));
 }
  
-void BigDecimal::mantissaFix(){
+void HyperFloat::mantissaFix(){
 if(value_type) return;
 if(mantissa==0.0l){
 exponent=0;
@@ -50,7 +50,7 @@ exponent+=l;
 return;
 }
 
-void BigDecimal::mantissaSingleFix(){
+void HyperFloat::mantissaSingleFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
 long double mantissa_abs = std::abs(mantissa);
@@ -75,7 +75,7 @@ exponent--;
 }
 } 
 
-void BigDecimal::mantissaSingleFixPositive(){
+void HyperFloat::mantissaSingleFixPositive(){
 if(value_type) return;
 if(std::abs(mantissa)>=10){
 if(exponent==LLONG_MAX){
@@ -89,7 +89,7 @@ exponent++;
 }
 }
 
-void BigDecimal::mantissaSingleFixNegative(){
+void HyperFloat::mantissaSingleFixNegative(){
 if(value_type) return;
 if(std::abs(mantissa)<1){
 if(exponent==LLONG_MIN){
@@ -102,83 +102,83 @@ exponent--;
 }
 }
 
-bool BigDecimal::isNaN()const{
+bool HyperFloat::isNaN()const{
 return value_type==NAN_TYPE;
 }
 
-bool BigDecimal::isFinite()const{
+bool HyperFloat::isFinite()const{
 return value_type!=0;
 }
 
-bool BigDecimal::isLong()const{
+bool HyperFloat::isLong()const{
 if(value_type) return false;
 if(0>exponent) return false;
 if(exponent>18) return false;
 if(exponent==18&&std::abs(mantissa)>9.223372036854775808L) return false;
-return !fmodl(mantissa,BigDecimal::nonpositive_powers_of_10[exponent]);
+return !fmodl(mantissa,HyperFloat::nonpositive_powers_of_10[exponent]);
 }
 
-long double BigDecimal::log10()const{
+long double HyperFloat::log10()const{
 return std::log10(mantissa)+exponent;
 }
 
-long double BigDecimal::ln()const{
+long double HyperFloat::ln()const{
 return ln_10*log10();
 }
 
-long double BigDecimal::log2()const{
+long double HyperFloat::log2()const{
 return l2_10*log10();
 }
 
-long double BigDecimal::log(long double base)const{
+long double HyperFloat::log(long double base)const{
 if(base==TEN) return log10();
 if(base==E) return ln();
 if(base==TWO) return log2();
 return (std::log10(mantissa)+exponent)/std::log10(base);
 }
 
-long double BigDecimal::log(const BigDecimal& val) const{
+long double HyperFloat::log(const HyperFloat& val) const{
 return log10()/val.log10();
 }
 
-long double BigDecimal::toNumber() const{
+long double HyperFloat::toNumber() const{
 if(exponent>LDBL_MAX_10_EXP) return HUGE_VALL;
 return mantissa*powl(10l,exponent); // might still return infinity
 }
 
-std::string BigDecimal::toString() const{
+std::string HyperFloat::toString() const{
 return (std::string)(*this);
 }
 
-BigDecimal::BigDecimal():mantissa(0),exponent(0){};
+HyperFloat::HyperFloat():mantissa(0),exponent(0){};
 
-BigDecimal::BigDecimal(unsigned long long int value):mantissa(value),exponent(0){
+HyperFloat::HyperFloat(unsigned long long int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(unsigned char value_type):value_type(value_type){};
+HyperFloat::HyperFloat(unsigned char value_type):value_type(value_type){};
 
-BigDecimal::BigDecimal(long long int value):mantissa(value),exponent(0){
+HyperFloat::HyperFloat(long long int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(unsigned int value):mantissa(value),exponent(0){
+HyperFloat::HyperFloat(unsigned int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(int value):mantissa(value),exponent(0){
+HyperFloat::HyperFloat(int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(long double value):mantissa(value),exponent(0){
+HyperFloat::HyperFloat(long double value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(long double mantissa, long long int exponent): mantissa(mantissa),exponent(exponent){
+HyperFloat::HyperFloat(long double mantissa, long long int exponent): mantissa(mantissa),exponent(exponent){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(long double mantissa, unsigned long long int exponent): mantissa(mantissa),exponent(exponent){
+HyperFloat::HyperFloat(long double mantissa, unsigned long long int exponent): mantissa(mantissa),exponent(exponent){
 if(exponent<0){
 mantissa=0;
 exponent=0;
@@ -187,11 +187,11 @@ value_type=POSITIVE_INFINITY_TYPE;
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(std::pair<long double, long long int> pair): mantissa(pair.first),exponent(pair.second){
+HyperFloat::HyperFloat(std::pair<long double, long long int> pair): mantissa(pair.first),exponent(pair.second){
 mantissaFix();
 }
 
-BigDecimal::BigDecimal(std::pair<long double, unsigned long long int>pair): mantissa(pair.first),exponent(pair.second){
+HyperFloat::HyperFloat(std::pair<long double, unsigned long long int>pair): mantissa(pair.first),exponent(pair.second){
 if(exponent<0){
 mantissa=0;
 exponent=0;
@@ -202,7 +202,7 @@ mantissaFix();
 
 std::string tolower(std::string str){std::transform(str.begin(), str.end(), str.begin(),[](unsigned char c) { return std::tolower(c); });return str;}
 
-BigDecimal::BigDecimal(std::string string_representation){
+HyperFloat::HyperFloat(std::string string_representation){
     
 std::string str = tolower(string_representation);
 int place{0};
@@ -228,33 +228,33 @@ if(string_representation[place+1]=='+') place++;
 exponent = std::stoll(string_representation.substr(place+1));
 return;
 }
-*this = BigDecimal(std::stold(string_representation));
+*this = HyperFloat(std::stold(string_representation));
 }
 
-BigDecimal BigDecimal::operator-() const{
+HyperFloat HyperFloat::operator-() const{
 if(value_type){
-if(value_type==NAN_TYPE) return BigDecimal(*this);
-return BigDecimal(static_cast<unsigned char>(3-value_type));
+if(value_type==NAN_TYPE) return HyperFloat(*this);
+return HyperFloat(static_cast<unsigned char>(3-value_type));
 }
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 copy.mantissa=-copy.mantissa;
 return copy;
 }
 
-BigDecimal BigDecimal::operator+(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator+(const HyperFloat& val) const{
 if(value_type||val.value_type){
-if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4));
-if(!value_type) return BigDecimal(val.value_type);
-if(!val.value_type) return BigDecimal(value_type);
+if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
+if(!value_type) return HyperFloat(val.value_type);
+if(!val.value_type) return HyperFloat(value_type);
 //both are non-0 now
-if(!(value_type&val.value_type)) return BigDecimal(static_cast<unsigned char>(4));
-return BigDecimal(value_type);
+if(!(value_type&val.value_type)) return HyperFloat(static_cast<unsigned char>(4));
+return HyperFloat(value_type);
 }
 long long int diff = exponent-val.exponent;
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 if(diff>=35) return copy;
 if(diff<=-35) return val;
-long double multiplier = (diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)];
+long double multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
 copy.mantissa*=multiplier;
 copy.mantissa+=val.mantissa;
 copy.mantissa/=multiplier;
@@ -262,19 +262,19 @@ copy.mantissaFix();
 return copy;
 }
 
-BigDecimal BigDecimal::operator-(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator-(const HyperFloat& val) const{
 return (*this)+(-val);
 }
 
-BigDecimal BigDecimal::operator*(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator*(const HyperFloat& val) const{
 if(value_type||val.value_type){
-if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4));
-return BigDecimal(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
+if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
+return HyperFloat(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
 }
 if(mantissa==0||val.mantissa==0){
-return BigDecimal();
+return HyperFloat();
 }
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent)); 
 // if sametype then std::signbit(exponent)==std::signbit(copy's end exponent) must be true, else there's been an under/overflow
 copy.mantissa*=val.mantissa; 
@@ -295,18 +295,18 @@ copy.mantissaSingleFixPositive();
 return copy;
 }
 
-BigDecimal BigDecimal::operator/(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator/(const HyperFloat& val) const{
 if(value_type||val.value_type){
-if((value_type|val.value_type)&4) return BigDecimal(static_cast<unsigned char>(4));
-if(value_type!=0&&val.value_type!=0) return BigDecimal(static_cast<unsigned char>(4));
-if(value_type==0) return BigDecimal();
-if(val.value_type==0) return BigDecimal(value_type);
+if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
+if(value_type!=0&&val.value_type!=0) return HyperFloat(static_cast<unsigned char>(4));
+if(value_type==0) return HyperFloat();
+if(val.value_type==0) return HyperFloat(value_type);
 }
 if(val.mantissa==0){
-if(mantissa) return BigDecimal(static_cast<unsigned char>(1+std::signbit(mantissa)));
-return BigDecimal(static_cast<unsigned char>(4)); 
+if(mantissa) return HyperFloat(static_cast<unsigned char>(1+std::signbit(mantissa)));
+return HyperFloat(static_cast<unsigned char>(4)); 
 } 
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 bool sametype = (std::signbit(copy.exponent)==std::signbit(val.exponent));
 copy.mantissa/=val.mantissa;
 copy.exponent-=val.exponent;
@@ -325,46 +325,46 @@ copy.mantissaSingleFixNegative();
 return copy;
 }
 
-BigDecimal BigDecimal::operator%(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator%(const HyperFloat& val) const{
 if(value_type||val.value_type){
-if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4));
-return BigDecimal();
+if((value_type&4)|val.value_type) return HyperFloat(static_cast<unsigned char>(4));
+return HyperFloat();
 }
 long long int diff = exponent-val.exponent;
 if(0>diff) return (*this);
-if(diff>=35) return BigDecimal();
-const auto preRet{fmodl(mantissa*(diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
-auto ret=BigDecimal(preRet>=0?preRet:preRet+std::abs(val.mantissa),exponent-diff);
+if(diff>=35) return HyperFloat();
+const auto preRet{fmodl(mantissa*(diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
+auto ret=HyperFloat(preRet>=0?preRet:preRet+std::abs(val.mantissa),exponent-diff);
 return ret;
 }
 
-BigDecimal BigDecimal::operator^(const BigDecimal& val) const{
+HyperFloat HyperFloat::operator^(const HyperFloat& val) const{
 if(value_type||val.value_type){
-if((value_type&4)|val.value_type) return BigDecimal(static_cast<unsigned char>(4));
-if(0>val) return BigDecimal();
-if(value_type==POSITIVE_INFINITY_TYPE) return BigDecimal(value_type);
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(1ull)) return BigDecimal(static_cast<unsigned char>(2));
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(0ull)) return BigDecimal(static_cast<unsigned char>(1));
+if((value_type&4)|val.value_type) return HyperFloat(static_cast<unsigned char>(4));
+if(0>val) return HyperFloat();
+if(value_type==POSITIVE_INFINITY_TYPE) return HyperFloat(value_type);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(1ull)) return HyperFloat(static_cast<unsigned char>(2));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(0ull)) return HyperFloat(static_cast<unsigned char>(1));
 }
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 long double newExp = copy.log10()*val.toNumber();
-if(newExp-LLONG_MAX>1) return BigDecimal(static_cast<unsigned char>(1)); 
-if(0>newExp-LLONG_MIN) return BigDecimal();
+if(newExp-LLONG_MAX>1) return HyperFloat(static_cast<unsigned char>(1)); 
+if(0>newExp-LLONG_MIN) return HyperFloat();
 copy.exponent=std::floor(newExp);
 copy.mantissa=std::pow(10,fmodl(newExp, 1));
 return copy;
 }
 
-BigDecimal BigDecimal::operator^(long long int val) const{
+HyperFloat HyperFloat::operator^(long long int val) const{
 if(value_type){
-if(value_type==NAN_TYPE) return BigDecimal(static_cast<unsigned char>(4));
-if(0>val) return BigDecimal();
-if(value_type==POSITIVE_INFINITY_TYPE) return BigDecimal(value_type);
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==1ll) return BigDecimal(static_cast<unsigned char>(2));
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==0ll) return BigDecimal(static_cast<unsigned char>(1));
+if(value_type==NAN_TYPE) return HyperFloat(static_cast<unsigned char>(4));
+if(0>val) return HyperFloat();
+if(value_type==POSITIVE_INFINITY_TYPE) return HyperFloat(value_type);
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==1ll) return HyperFloat(static_cast<unsigned char>(2));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ll)==0ll) return HyperFloat(static_cast<unsigned char>(1));
 }
-BigDecimal copy(*this);
-BigDecimal ret(1);
+HyperFloat copy(*this);
+HyperFloat ret(1);
 while(val){
 if(val & 1LL)ret*=copy;
 val >>= 1;
@@ -373,7 +373,7 @@ if(val)copy*=copy;
 return ret;
 }
 
-bool BigDecimal::operator==(const BigDecimal& other) const {
+bool HyperFloat::operator==(const HyperFloat& other) const {
 if(value_type||other.value_type){
 if((value_type|other.value_type)&4) return false;
 return value_type==other.value_type;
@@ -381,7 +381,7 @@ return value_type==other.value_type;
 return mantissa==other.mantissa&&exponent==other.exponent;
 }
 
-std::partial_ordering BigDecimal::operator<=>(const BigDecimal& val) const{
+std::partial_ordering HyperFloat::operator<=>(const HyperFloat& val) const{
 
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return std::partial_ordering::unordered;
@@ -401,11 +401,11 @@ return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long dou
 // return exponent==val.exponent? mantissa<=>val.mantissa : exponent<=>val.exponent;
 }
 
-BigDecimal::operator bool() const{
+HyperFloat::operator bool() const{
 return value_type!=4&&mantissa;
 }
 
-BigDecimal::operator std::string() const{
+HyperFloat::operator std::string() const{
 if(value_type){
 switch (value_type) {
 case 1:
@@ -419,15 +419,15 @@ return "NaN";
 break;
 }
 }
-if(exponent<BigDecimal::absolute_rounding_exponent&&isLong()) return std::to_string((long long int)(mantissa*BigDecimal::nonnegative_powers_of_10[exponent]));
+if(exponent<HyperFloat::absolute_rounding_exponent&&isLong()) return std::to_string((long long int)(mantissa*HyperFloat::nonnegative_powers_of_10[exponent]));
 std::string ret;
-if(std::abs(exponent)>=BigDecimal::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(BigDecimal::precision_digits?BigDecimal::precision_digits+2:1))+'e'+std::to_string(exponent);
-ret = std::format("{:.35Lf}", (exponent>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
-if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+BigDecimal::precision_digits?BigDecimal::precision_digits:-1);
+if(std::abs(exponent)>=HyperFloat::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(HyperFloat::precision_digits?HyperFloat::precision_digits+2:1))+'e'+std::to_string(exponent);
+ret = std::format("{:.35Lf}", (exponent>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
+if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+HyperFloat::precision_digits?HyperFloat::precision_digits:-1);
 return ret;
 }
 
-BigDecimal& BigDecimal::operator++(){
+HyperFloat& HyperFloat::operator++(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
@@ -435,20 +435,20 @@ exponent=0;
 mantissa=1;
 return (*this);
 } 
-mantissa+=(exponent<=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)];
+mantissa+=(exponent<=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(exponent)];
 mantissaFix();
 return (*this);
 }
 
-BigDecimal BigDecimal::operator++(int){
+HyperFloat HyperFloat::operator++(int){
 if(value_type) return (*this);
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 ++(*this);
 mantissaFix();
 return copy;
 }
 
-BigDecimal& BigDecimal::operator--(){
+HyperFloat& HyperFloat::operator--(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
@@ -456,21 +456,21 @@ exponent=0;
 mantissa=-1;
 return (*this);
 } 
-mantissa-=(exponent<=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(exponent)];
+mantissa-=(exponent<=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(exponent)];
 mantissaFix();
 return (*this);
 }
 
-BigDecimal BigDecimal::operator--(int){
+HyperFloat HyperFloat::operator--(int){
 if(value_type) return (*this);
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 --(*this);
 mantissaFix();
 copy.mantissaFix();
 return copy;
 }
 
-BigDecimal& BigDecimal::operator+=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator+=(const HyperFloat& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type=NAN_TYPE;
@@ -494,7 +494,7 @@ if(diff<=-35){
 *this = val;
 return (*this);
 }
-long double multiplier = (diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)];
+long double multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
 mantissa*=multiplier;
 mantissa+=val.mantissa;
 mantissa/=multiplier;
@@ -502,11 +502,11 @@ mantissaFix();
 return (*this);
 }
 
-BigDecimal& BigDecimal::operator-=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator-=(const HyperFloat& val){
 return (*this)+=(-val);
 }
 
-BigDecimal& BigDecimal::operator*=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator*=(const HyperFloat& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type = 4;
@@ -540,7 +540,7 @@ mantissaSingleFixPositive();
 return (*this);
 }
 
-BigDecimal& BigDecimal::operator/=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator/=(const HyperFloat& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type=NAN_TYPE;
@@ -588,7 +588,7 @@ mantissaSingleFixNegative();
 return (*this);
 }
 
-BigDecimal& BigDecimal::operator%=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator%=(const HyperFloat& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
 value_type=NAN_TYPE;
@@ -606,14 +606,14 @@ mantissa=0;
 exponent=0;
 return (*this);
 }
-const auto preRet{fmodl(mantissa*(diff>=0?BigDecimal::nonnegative_powers_of_10:BigDecimal::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
+const auto preRet{fmodl(mantissa*(diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
 mantissa = preRet>=0?preRet:preRet+std::abs(val.mantissa);
 exponent -= diff;
 mantissaFix();
 return (*this);
 }
 
-BigDecimal& BigDecimal::operator^=(const BigDecimal& val){
+HyperFloat& HyperFloat::operator^=(const HyperFloat& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
 value_type=NAN_TYPE;
@@ -626,11 +626,11 @@ value_type=0;
 return (*this);
 }
 if(value_type==POSITIVE_INFINITY_TYPE) return (*this);
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(1ull)){
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(1ull)){
 value_type=NEGATIVE_INFINITY_TYPE;
 return (*this);
 }
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==BigDecimal(0ull)){
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(0ull)){
 value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
@@ -653,7 +653,7 @@ mantissa=std::pow(10,fmodl(newExp, 1));
 return (*this);
 }
 
-BigDecimal& BigDecimal::operator^=(long long int val){
+HyperFloat& HyperFloat::operator^=(long long int val){
 if(value_type){
 if(value_type==NAN_TYPE) return (*this);
 if(0>val){
@@ -672,7 +672,7 @@ value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
 }
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 mantissa=1;
 exponent=0;
 while(val){
@@ -683,82 +683,82 @@ if(val)copy*=copy;
 return (*this);
 }
 
-BigDecimal BigDecimal::add(const BigDecimal& val) const{
+HyperFloat HyperFloat::add(const HyperFloat& val) const{
 return (*this)+(val);
 }
-BigDecimal BigDecimal::plus(const BigDecimal& val) const{
+HyperFloat HyperFloat::plus(const HyperFloat& val) const{
 return (*this)+(val);
 }
 
 
 
-BigDecimal BigDecimal::subtract(const BigDecimal& val) const{
+HyperFloat HyperFloat::subtract(const HyperFloat& val) const{
 return (*this)-(val);
 }
-BigDecimal BigDecimal::minus(const BigDecimal& val) const{
+HyperFloat HyperFloat::minus(const HyperFloat& val) const{
 return (*this)-(val);
 }
-BigDecimal BigDecimal::sub(const BigDecimal& val) const{
+HyperFloat HyperFloat::sub(const HyperFloat& val) const{
 return (*this)-(val);
 }
 
 
 
-BigDecimal BigDecimal::multiply(const BigDecimal& val) const{
+HyperFloat HyperFloat::multiply(const HyperFloat& val) const{
 return (*this)*(val);
 }
-BigDecimal BigDecimal::times(const BigDecimal& val) const{
+HyperFloat HyperFloat::times(const HyperFloat& val) const{
 return (*this)*(val);
 }
-BigDecimal BigDecimal::prod(const BigDecimal& val) const{
+HyperFloat HyperFloat::prod(const HyperFloat& val) const{
 return (*this)*(val);
 }
 
 
 
-BigDecimal BigDecimal::divided(const BigDecimal& val) const{
+HyperFloat HyperFloat::divided(const HyperFloat& val) const{
 return (*this)/(val);
 }
-BigDecimal BigDecimal::div(const BigDecimal& val) const{
+HyperFloat HyperFloat::div(const HyperFloat& val) const{
 return (*this)/(val);
 }
 
 
 
-BigDecimal BigDecimal::pow(const BigDecimal& val) const{
+HyperFloat HyperFloat::pow(const HyperFloat& val) const{
 return (*this)^(val);
 }
-BigDecimal BigDecimal::exp(const BigDecimal& val) const{
+HyperFloat HyperFloat::exp(const HyperFloat& val) const{
 return (*this)^(val);
 }
-BigDecimal BigDecimal::exponentiate(const BigDecimal& val) const{
-return (*this)^(val);
-}
-
-BigDecimal BigDecimal::pow(long long int val) const{
-return (*this)^(val);
-}
-BigDecimal BigDecimal::exp(long long int val) const{
-return (*this)^(val);
-}
-BigDecimal BigDecimal::exponentiate(long long int val) const{
+HyperFloat HyperFloat::exponentiate(const HyperFloat& val) const{
 return (*this)^(val);
 }
 
+HyperFloat HyperFloat::pow(long long int val) const{
+return (*this)^(val);
+}
+HyperFloat HyperFloat::exp(long long int val) const{
+return (*this)^(val);
+}
+HyperFloat HyperFloat::exponentiate(long long int val) const{
+return (*this)^(val);
+}
 
 
-BigDecimal BigDecimal::sqrt() const{
-BigDecimal copy(*this);
+
+HyperFloat HyperFloat::sqrt() const{
+HyperFloat copy(*this);
 bool mult_sqrt_10 = copy.exponent&1;
 copy.exponent/=2;
 copy.mantissa=(mult_sqrt_10?sqrt_10:1)*(std::sqrt(copy.mantissa));
 return copy;
 }
 
-BigDecimal BigDecimal::cbrt() const{
+HyperFloat HyperFloat::cbrt() const{
 if(0>mantissa) return -((-*this).cbrt());
 const long double values[3]={1,cbrt_10,cbrt_10_squared};
-BigDecimal copy(*this);
+HyperFloat copy(*this);
 int mod3 = copy.exponent%3;
 if(0>mod3) mod3+=3;
 copy.mantissa = std::cbrtl(copy.mantissa)*values[mod3];
@@ -766,8 +766,8 @@ copy.exponent/=3;
 return copy;
 }
 
-BigDecimal BigDecimal::square() const{
-BigDecimal copy(*this);
+HyperFloat HyperFloat::square() const{
+HyperFloat copy(*this);
 copy.exponent*=2;
 copy.mantissa*=copy.mantissa;
 if(copy.mantissa>=10){
@@ -777,8 +777,8 @@ copy.exponent++;
 return copy;
 }
 
-BigDecimal BigDecimal::inverse() const{
-BigDecimal copy(*this);
+HyperFloat HyperFloat::inverse() const{
+HyperFloat copy(*this);
 if(std::abs(copy.mantissa)==1){copy.exponent*=-1;return copy;}
 copy.exponent=-1-copy.exponent;
 copy.mantissa=10/copy.mantissa;
@@ -786,7 +786,7 @@ copy.mantissaSingleFixNegative();
 return copy;
 }
 
-BigDecimal& BigDecimal::toInverse(){
+HyperFloat& HyperFloat::toInverse(){
 if(std::abs(mantissa)==1){exponent*=-1;return (*this);}
 exponent=-1-exponent;
 mantissa=10/mantissa;
@@ -794,22 +794,22 @@ mantissaSingleFixNegative();
 return (*this);
 }
 
-BigDecimal BigDecimal::abs() const{
-BigDecimal copy(*this);
+HyperFloat HyperFloat::abs() const{
+HyperFloat copy(*this);
 if(std::signbit(copy.mantissa)) copy.mantissa*=-1;
 return copy;
 }
 
-BigDecimal BigDecimal::floor() const{
-BigDecimal copy(*this);
+HyperFloat HyperFloat::floor() const{
+HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).ceil());
 if(copy%1ull==0ull) return copy;
 copy-=copy%1ull;
 return copy;
 }
 
-BigDecimal BigDecimal::ceil() const{
-BigDecimal copy(*this);
+HyperFloat HyperFloat::ceil() const{
+HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).floor());
 if(copy%1ull==0ull) return copy;
 copy-=copy%1ull;
@@ -817,13 +817,13 @@ copy++;
 return copy;
 }
 
-BigDecimal BigDecimal::round(short int rounding_type, short int rounding_subtype) const{
+HyperFloat HyperFloat::round(short int rounding_type, short int rounding_subtype) const{
 if(exponent>=35) return (*this);
 if(*this==*this+1) return (*this);
-if(exponent<=-35&&rounding_type!=3&&rounding_type!=5) return BigDecimal();
-BigDecimal m1 = (*this)%1ull;
+if(exponent<=-35&&rounding_type!=3&&rounding_type!=5) return HyperFloat();
+HyperFloat m1 = (*this)%1ull;
 if(m1==0&&rounding_type!=3&&rounding_type!=4) return (*this);
-BigDecimal m2 = (*this)%2ull;
+HyperFloat m2 = (*this)%2ull;
 switch (rounding_type) {
 default:
 case 0:
@@ -879,9 +879,9 @@ break;
 // then, you add it to 1, 1+1=2->negative, 1+0=1->postitive
 int main(){
 auto t=std::chrono::steady_clock::now();
-BigDecimal b(1);
-BigDecimal three(3);
-BigDecimal oneThird(three.inverse());
+HyperFloat b(1);
+HyperFloat three(3);
+HyperFloat oneThird(three.inverse());
 for(long long int i=1;i<1e8;i++){
 b*=i;
 }
