@@ -179,7 +179,7 @@ mantissaFix();
 }
 
 HyperFloat::HyperFloat(long double mantissa, unsigned long long int exponent): mantissa(mantissa),exponent(exponent){
-if(exponent<0){
+if(this->exponent<0){
 mantissa=0;
 exponent=0;
 value_type=POSITIVE_INFINITY_TYPE;

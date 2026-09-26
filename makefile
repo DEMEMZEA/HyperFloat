@@ -1,5 +1,5 @@
 CXX = g++
-CXXFLAGS = -O3 -Wall -std=c++23
+CXXFLAGS = -O3 -std=c++23 -Wall -Wextra -Wpedantic
 TARGET = libHyperFloat.a
 SRC = HyperFloat.cpp
 OBJ = $(SRC:.cpp=.o)
@@ -19,4 +19,7 @@ install: $(TARGET)
 clean:
 	rm -f $(OBJ) $(TARGET)
 
-.PHONY: all install clean
+clear:
+	rm -f $(OBJ) $(TARGET)	
+
+.PHONY: all install clean clear
