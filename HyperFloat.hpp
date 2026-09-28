@@ -1,7 +1,7 @@
 #ifndef HYPERFLOAT_HPP
 #define HYPERFLOAT_HPP
 #include <bits/stdc++.h>
-
+//template<typename floating_mantissa_type=long double,typename integral_exponent_type=long long int>
 class HyperFloat{
 private:
 long double mantissa;
@@ -26,8 +26,8 @@ constexpr static long double nonnegative_powers_of_10[35]{1.0L, 10.0L, 100.0L, 1
 constexpr static long double nonpositive_powers_of_10[35]{1.0L, 0.1L, 0.01L, 0.001L, 0.0001L, 0.00001L, 0.000001L, 0.0000001L, 0.00000001L, 0.000000001L, 0.0000000001L, 0.00000000001L, 0.000000000001L, 0.0000000000001L, 0.00000000000001L, 0.000000000000001L, 0.0000000000000001L, 0.00000000000000001L, 0.000000000000000001L, 0.0000000000000000001L, 0.00000000000000000001L, 0.000000000000000000001L, 0.0000000000000000000001L, 0.00000000000000000000001L, 0.000000000000000000000001L, 0.0000000000000000000000001L, 0.00000000000000000000000001L, 0.000000000000000000000000001L, 0.0000000000000000000000000001L, 0.00000000000000000000000000001L, 0.000000000000000000000000000001L, 0.0000000000000000000000000000001L, 0.00000000000000000000000000000001L, 0.000000000000000000000000000000001L, 0.0000000000000000000000000000000001L};
 static inline unsigned char precision_digits{6}; // how many decimal digits to show
 static inline unsigned char absolute_rounding_exponent{3}; // when abs(exponent) is greater than or equal to X, switch to scientific notation
-static inline unsigned char double_exponent{0}; // when log(abs(exponent)) is greater than or equal to X, switch to double scientific notation
 static inline unsigned char exponent_digits{0};
+static inline unsigned char double_exponent{0}; // when log(abs(exponent)) is greater than or equal to X, switch to double scientific notation
 unsigned char value_type{0};
 //0: normal HyperFloat
 //1: +infinity
@@ -118,6 +118,7 @@ long double log(long double base=10.0l) const;
 long double log(const HyperFloat& val) const;
 long double toNumber() const;
 std::string toString() const;
+std::string toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>))const;
 HyperFloat add(const HyperFloat& val) const;
 HyperFloat plus(const HyperFloat& val) const;
 HyperFloat subtract(const HyperFloat& val) const;

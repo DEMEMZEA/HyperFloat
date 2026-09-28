@@ -1,4 +1,5 @@
 #include "HyperFloat.hpp"
+#include <string>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
 std::ostream& operator<<(std::ostream& os, const HyperFloat& val){
@@ -148,6 +149,10 @@ return mantissa*powl(10l,exponent); // might still return infinity
 
 std::string HyperFloat::toString() const{
 return (std::string)(*this);
+}
+
+std::string HyperFloat::toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>)) const{
+return string_generator(mantissa,exponent,value_type,{precision_digits,absolute_rounding_exponent,exponent_digits,double_exponent});
 }
 
 HyperFloat::HyperFloat():mantissa(0),exponent(0){};
