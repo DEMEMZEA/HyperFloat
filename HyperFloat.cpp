@@ -147,13 +147,22 @@ if(exponent>LDBL_MAX_10_EXP) return HUGE_VALL;
 return mantissa*powl(10l,exponent); // might still return infinity
 }
 
+long long int HyperFloat::toIntegral() const{
+return std::floor(toNumber());
+}
+
+std::pair<long double, long long int> HyperFloat::getState() const{
+if(value_type) return {0,value_type};
+return {mantissa,exponent};
+}
+
 std::string HyperFloat::toString() const{
 return (std::string)(*this);
 }
 
-std::string HyperFloat::toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>)) const{
-return string_generator(mantissa,exponent,value_type,{precision_digits,absolute_rounding_exponent,exponent_digits,double_exponent});
-}
+// std::string HyperFloat::toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>)) const{
+// return string_generator(mantissa,exponent,value_type,{precision_digits,absolute_rounding_exponent,exponent_digits,double_exponent});
+// }
 
 HyperFloat::HyperFloat():mantissa(0),exponent(0){};
 

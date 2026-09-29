@@ -6,6 +6,7 @@ class HyperFloat{
 private:
 long double mantissa;
 long long int exponent;
+public:
 constexpr static long double TEN{10};
 constexpr static long double TWO{2};
 //irrational constants must be 50 digits long when viewed as a string.
@@ -58,7 +59,6 @@ when rounding type is 3 or 4:
 */
 //Anything outside this range: will act as if rounding subtype is the smallest possible it can be.
 
-public:
 // long double get_mantissa() const{return this->mantissa;};
 // long long int get_exponent() const{return this->exponent;};
 HyperFloat();
@@ -117,8 +117,10 @@ long double log2() const;
 long double log(long double base=10.0l) const;
 long double log(const HyperFloat& val) const;
 long double toNumber() const;
+long long int toIntegral() const;
+std::pair<long double,long long int> getState() const;
 std::string toString() const;
-std::string toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>))const;
+//std::string toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>))const;
 HyperFloat add(const HyperFloat& val) const;
 HyperFloat plus(const HyperFloat& val) const;
 HyperFloat subtract(const HyperFloat& val) const;
