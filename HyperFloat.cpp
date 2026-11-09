@@ -1,38 +1,43 @@
 #include "HyperFloat.hpp"
 #include <string>
+//#define tttt template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type>
+//#define hfts HyperFloat<floating_mantissa_type,integral_exponent_type>
+//#define uti std::make_unsigned_t<integral_exponent_type>
 constinit unsigned char POSITIVE_INFINITY_TYPE{1}, NEGATIVE_INFINITY_TYPE{2}, NAN_TYPE{4};
 
-std::ostream& operator<<(std::ostream& os, const HyperFloat& val){
+
+
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> std::ostream& operator<<(std::ostream& os, const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 os << (std::string)(val);
 return os;
 }
 
-std::istream& operator>>(std::istream& is, HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> std::istream& operator>>(std::istream& is, HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 std::string transform_string;
 is >> transform_string;
 val = HyperFloat(transform_string);
 return is;
 }
 
-HyperFloat operator""_D(unsigned long long int ullint){
-return HyperFloat(ullint);
-}
+// HyperFloat operator""_D(unsigned integral_exponent_type ullint){
+// return HyperFloat(ullint);
+// }
 
-HyperFloat operator""_D(long double ld){
-return HyperFloat(ld);
-}
+// HyperFloat operator""_D(floating_mantissa_type ld){
+// return HyperFloat(ld);
+// }
 
-HyperFloat operator""_D(const char* charptr, std::size_t size){
-return HyperFloat(std::string(charptr,size));
-}
+// HyperFloat operator""_D(const char* charptr, std::size_t size){
+// return HyperFloat(std::string(charptr,size));
+// }
  
-void HyperFloat::mantissaFix(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> void HyperFloat<floating_mantissa_type,integral_exponent_type>::mantissaFix(){
 if(value_type) return;
 if(mantissa==0.0l){
 exponent=0;
 return;
 }
-long double mantissa_abs = std::abs(mantissa);
+floating_mantissa_type mantissa_abs = std::abs(mantissa);
 if(mantissa_abs>=1.0l&&mantissa_abs<10.0l) return;
 int l = std::floor(std::log10(mantissa_abs));
 if(l>(LLONG_MAX-exponent)&&(exponent>=0)){
@@ -51,10 +56,10 @@ exponent+=l;
 return;
 }
 
-void HyperFloat::mantissaSingleFix(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> void HyperFloat<floating_mantissa_type,integral_exponent_type>::mantissaSingleFix(){
 if(value_type) return;
 if(mantissa==0.0l) return;
-long double mantissa_abs = std::abs(mantissa);
+floating_mantissa_type mantissa_abs = std::abs(mantissa);
 if(mantissa_abs>=10){
 if(exponent==LLONG_MAX){
 value_type=1+std::signbit(mantissa);
@@ -76,7 +81,7 @@ exponent--;
 }
 } 
 
-void HyperFloat::mantissaSingleFixPositive(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> void HyperFloat<floating_mantissa_type,integral_exponent_type>::mantissaSingleFixPositive(){
 if(value_type) return;
 if(std::abs(mantissa)>=10){
 if(exponent==LLONG_MAX){
@@ -90,7 +95,7 @@ exponent++;
 }
 }
 
-void HyperFloat::mantissaSingleFixNegative(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> void HyperFloat<floating_mantissa_type,integral_exponent_type>::mantissaSingleFixNegative(){
 if(value_type) return;
 if(std::abs(mantissa)<1){
 if(exponent==LLONG_MIN){
@@ -103,15 +108,15 @@ exponent--;
 }
 }
 
-bool HyperFloat::isNaN()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> bool HyperFloat<floating_mantissa_type,integral_exponent_type>::isNaN()const{
 return value_type==NAN_TYPE;
 }
 
-bool HyperFloat::isFinite()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> bool HyperFloat<floating_mantissa_type,integral_exponent_type>::isFinite()const{
 return value_type!=0;
 }
 
-bool HyperFloat::isLong()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> bool HyperFloat<floating_mantissa_type,integral_exponent_type>::isLong()const{
 if(value_type) return false;
 if(0>exponent) return false;
 if(exponent>18) return false;
@@ -119,80 +124,80 @@ if(exponent==18&&std::abs(mantissa)>9.223372036854775808L) return false;
 return !fmodl(mantissa,HyperFloat::nonpositive_powers_of_10[exponent]);
 }
 
-long double HyperFloat::log10()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::log10()const{
 return std::log10(mantissa)+exponent;
 }
 
-long double HyperFloat::ln()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::ln()const{
 return ln_10*log10();
 }
 
-long double HyperFloat::log2()const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::log2()const{
 return l2_10*log10();
 }
 
-long double HyperFloat::log(long double base)const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::log(floating_mantissa_type base)const{
 if(base==TEN) return log10();
 if(base==E) return ln();
 if(base==TWO) return log2();
 return (std::log10(mantissa)+exponent)/std::log10(base);
 }
 
-long double HyperFloat::log(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::log(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return log10()/val.log10();
 }
 
-long double HyperFloat::toNumber() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> floating_mantissa_type HyperFloat<floating_mantissa_type,integral_exponent_type>::toNumber() const{
 if(exponent>LDBL_MAX_10_EXP) return HUGE_VALL;
 return mantissa*powl(10l,exponent); // might still return infinity
 }
 
-long long int HyperFloat::toIntegral() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> integral_exponent_type HyperFloat<floating_mantissa_type,integral_exponent_type>::toIntegral() const{
 return std::floor(toNumber());
 }
 
-std::pair<long double, long long int> HyperFloat::getState() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> std::pair<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::getState() const{
 if(value_type) return {0,value_type};
 return {mantissa,exponent};
 }
 
-std::string HyperFloat::toString() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> std::string HyperFloat<floating_mantissa_type,integral_exponent_type>::toString() const{
 return (std::string)(*this);
 }
 
-// std::string HyperFloat::toString(std::string string_generator(long double, long long int, unsigned char, std::array<unsigned char,4>)) const{
+// std::string HyperFloat::toString(std::string string_generator(floating_mantissa_type, integral_exponent_type, unsigned char, std::array<unsigned char,4>)) const{
 // return string_generator(mantissa,exponent,value_type,{precision_digits,absolute_rounding_exponent,exponent_digits,double_exponent});
 // }
 
-HyperFloat::HyperFloat():mantissa(0),exponent(0){};
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat():mantissa(0),exponent(0){};
 
-HyperFloat::HyperFloat(unsigned long long int value):mantissa(value),exponent(0){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(std::make_unsigned_t<integral_exponent_type> value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(unsigned char value_type):value_type(value_type){};
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(unsigned char value_type):value_type(value_type){};
 
-HyperFloat::HyperFloat(long long int value):mantissa(value),exponent(0){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(integral_exponent_type value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(unsigned int value):mantissa(value),exponent(0){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(unsigned int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(int value):mantissa(value),exponent(0){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(int value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(long double value):mantissa(value),exponent(0){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(floating_mantissa_type value):mantissa(value),exponent(0){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(long double mantissa, long long int exponent): mantissa(mantissa),exponent(exponent){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(floating_mantissa_type mantissa, integral_exponent_type exponent): mantissa(mantissa),exponent(exponent){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(long double mantissa, unsigned long long int exponent): mantissa(mantissa),exponent(exponent){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(floating_mantissa_type mantissa, std::make_unsigned_t<integral_exponent_type> exponent): mantissa(mantissa),exponent(exponent){
 if(this->exponent<0){
 mantissa=0;
 exponent=0;
@@ -201,11 +206,11 @@ value_type=POSITIVE_INFINITY_TYPE;
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(std::pair<long double, long long int> pair): mantissa(pair.first),exponent(pair.second){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(std::pair<floating_mantissa_type, integral_exponent_type> pair): mantissa(pair.first),exponent(pair.second){
 mantissaFix();
 }
 
-HyperFloat::HyperFloat(std::pair<long double, unsigned long long int>pair): mantissa(pair.first),exponent(pair.second){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(std::pair<floating_mantissa_type, std::make_unsigned_t<integral_exponent_type>>pair): mantissa(pair.first),exponent(pair.second){
 if(exponent<0){
 mantissa=0;
 exponent=0;
@@ -216,7 +221,7 @@ mantissaFix();
 
 std::string tolower(std::string str){std::transform(str.begin(), str.end(), str.begin(),[](unsigned char c) { return std::tolower(c); });return str;}
 
-HyperFloat::HyperFloat(std::string string_representation){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::HyperFloat(std::string string_representation){
     
 std::string str = tolower(string_representation);
 size_t place{0};
@@ -245,7 +250,7 @@ return;
 *this = HyperFloat(std::stold(string_representation));
 }
 
-HyperFloat HyperFloat::operator-() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator-() const{
 if(value_type){
 if(value_type==NAN_TYPE) return HyperFloat(*this);
 return HyperFloat(static_cast<unsigned char>(3-value_type));
@@ -255,7 +260,7 @@ copy.mantissa=-copy.mantissa;
 return copy;
 }
 
-HyperFloat HyperFloat::operator+(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator+(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
 if(!value_type) return HyperFloat(val.value_type);
@@ -264,11 +269,11 @@ if(!val.value_type) return HyperFloat(value_type);
 if(!(value_type&val.value_type)) return HyperFloat(static_cast<unsigned char>(4));
 return HyperFloat(value_type);
 }
-long long int diff = exponent-val.exponent;
+integral_exponent_type diff = exponent-val.exponent;
 HyperFloat copy(*this);
 if(diff>=35) return copy;
 if(diff<=-35) return val;
-long double multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
+floating_mantissa_type multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
 copy.mantissa*=multiplier;
 copy.mantissa+=val.mantissa;
 copy.mantissa/=multiplier;
@@ -276,11 +281,11 @@ copy.mantissaFix();
 return copy;
 }
 
-HyperFloat HyperFloat::operator-(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator-(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)+(-val);
 }
 
-HyperFloat HyperFloat::operator*(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator*(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
 return HyperFloat(static_cast<unsigned char>(1+(value_type+val.value_type)%2/*¹*/));
@@ -309,7 +314,7 @@ copy.mantissaSingleFixPositive();
 return copy;
 }
 
-HyperFloat HyperFloat::operator/(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator/(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return HyperFloat(static_cast<unsigned char>(4));
 if(value_type!=0&&val.value_type!=0) return HyperFloat(static_cast<unsigned char>(4));
@@ -339,12 +344,12 @@ copy.mantissaSingleFixNegative();
 return copy;
 }
 
-HyperFloat HyperFloat::operator%(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator%(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type) return HyperFloat(static_cast<unsigned char>(4));
 return HyperFloat();
 }
-long long int diff = exponent-val.exponent;
+integral_exponent_type diff = exponent-val.exponent;
 if(0>diff) return (*this);
 if(diff>=35) return HyperFloat();
 const auto preRet{fmodl(mantissa*(diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)],std::abs(val.mantissa))};
@@ -352,7 +357,7 @@ auto ret=HyperFloat(preRet>=0?preRet:preRet+std::abs(val.mantissa),exponent-diff
 return ret;
 }
 
-HyperFloat HyperFloat::operator^(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator^(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type) return HyperFloat(static_cast<unsigned char>(4));
 if(0>val) return HyperFloat();
@@ -361,7 +366,7 @@ if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(1ull)) return Hype
 if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(0ull)) return HyperFloat(static_cast<unsigned char>(1));
 }
 HyperFloat copy(*this);
-long double newExp = copy.log10()*val.toNumber();
+floating_mantissa_type newExp = copy.log10()*val.toNumber();
 if(newExp-LLONG_MAX>1) return HyperFloat(static_cast<unsigned char>(1)); 
 if(0>newExp-LLONG_MIN) return HyperFloat();
 copy.exponent=std::floor(newExp);
@@ -369,7 +374,7 @@ copy.mantissa=std::pow(10,fmodl(newExp, 1));
 return copy;
 }
 
-HyperFloat HyperFloat::operator^(long long int val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator^(integral_exponent_type val) const{
 if(value_type){
 if(value_type==NAN_TYPE) return HyperFloat(static_cast<unsigned char>(4));
 if(0>val) return HyperFloat();
@@ -387,7 +392,7 @@ if(val)copy*=copy;
 return ret;
 }
 
-bool HyperFloat::operator==(const HyperFloat& other) const {
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> bool HyperFloat<floating_mantissa_type,integral_exponent_type>::operator==(const HyperFloat& other) const {
 if(value_type||other.value_type){
 if((value_type|other.value_type)&4) return false;
 return value_type==other.value_type;
@@ -395,7 +400,7 @@ return value_type==other.value_type;
 return mantissa==other.mantissa&&exponent==other.exponent;
 }
 
-std::partial_ordering HyperFloat::operator<=>(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> std::partial_ordering HyperFloat<floating_mantissa_type,integral_exponent_type>::operator<=>(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4) return std::partial_ordering::unordered;
@@ -410,16 +415,16 @@ if(signthis>signval) return std::partial_ordering::greater;
 if(signval>signthis) return std::partial_ordering::less;
 //their signs must be equal
 if(mantissa==0) return std::partial_ordering::equivalent;
-return (static_cast<long double>(exponent)-(1/mantissa))<=>(static_cast<long double>(val.exponent)-(1/val.mantissa));
+return (static_cast<floating_mantissa_type>(exponent)-(1/mantissa))<=>(static_cast<floating_mantissa_type>(val.exponent)-(1/val.mantissa));
 // if(std::signbit(mantissa))
 // return exponent==val.exponent? mantissa<=>val.mantissa : exponent<=>val.exponent;
 }
 
-HyperFloat::operator bool() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator bool() const{
 return value_type!=4&&mantissa;
 }
 
-HyperFloat::operator std::string() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator std::string() const{
 if(value_type){
 switch (value_type) {
 case 1:
@@ -433,7 +438,7 @@ return "NaN";
 break;
 }
 }
-if(exponent<HyperFloat::absolute_rounding_exponent&&isLong()) return std::to_string((long long int)(mantissa*HyperFloat::nonnegative_powers_of_10[exponent]));
+if(exponent<HyperFloat::absolute_rounding_exponent&&isLong()) return std::to_string((integral_exponent_type)(mantissa*HyperFloat::nonnegative_powers_of_10[exponent]));
 std::string ret;
 if(std::abs(exponent)>=HyperFloat::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(HyperFloat::precision_digits?HyperFloat::precision_digits+2:1))+'e'+std::to_string(exponent);
 ret = std::format("{:.35Lf}", (exponent>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
@@ -441,7 +446,7 @@ if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+HyperFloat::precision_dig
 return ret;
 }
 
-HyperFloat& HyperFloat::operator++(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator++(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
@@ -454,7 +459,7 @@ mantissaFix();
 return (*this);
 }
 
-HyperFloat HyperFloat::operator++(int){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator++(int){
 if(value_type) return (*this);
 HyperFloat copy(*this);
 ++(*this);
@@ -462,7 +467,7 @@ mantissaFix();
 return copy;
 }
 
-HyperFloat& HyperFloat::operator--(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator--(){
 if(value_type) return (*this);
 if(exponent>=35) return (*this);
 if(exponent<=-35){
@@ -475,7 +480,7 @@ mantissaFix();
 return (*this);
 }
 
-HyperFloat HyperFloat::operator--(int){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::operator--(int){
 if(value_type) return (*this);
 HyperFloat copy(*this);
 --(*this);
@@ -484,7 +489,7 @@ copy.mantissaFix();
 return copy;
 }
 
-HyperFloat& HyperFloat::operator+=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator+=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type=NAN_TYPE;
@@ -502,13 +507,13 @@ return (*this);
 }
 return (*this);
 }
-long long int diff = exponent-val.exponent;
+integral_exponent_type diff = exponent-val.exponent;
 if(diff>=35) return (*this);
 if(diff<=-35){
 *this = val;
 return (*this);
 }
-long double multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
+floating_mantissa_type multiplier = (diff>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(diff)];
 mantissa*=multiplier;
 mantissa+=val.mantissa;
 mantissa/=multiplier;
@@ -516,11 +521,11 @@ mantissaFix();
 return (*this);
 }
 
-HyperFloat& HyperFloat::operator-=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator-=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 return (*this)+=(-val);
 }
 
-HyperFloat& HyperFloat::operator*=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator*=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type = 4;
@@ -533,7 +538,7 @@ if(mantissa==0||val.mantissa==0){
 mantissa=0;
 exponent=0;
 }
-long long int before_exponent{exponent};
+integral_exponent_type before_exponent{exponent};
 bool sametype = (std::signbit(exponent)==std::signbit(val.exponent)); 
 // if sametype then std::signbit(exponent)==std::signbit(copy's end exponent) must be true, else there's been an under/overflow
 mantissa*=val.mantissa; 
@@ -554,7 +559,7 @@ mantissaSingleFixPositive();
 return (*this);
 }
 
-HyperFloat& HyperFloat::operator/=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator/=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 if(value_type||val.value_type){
 if((value_type|val.value_type)&4){
 value_type=NAN_TYPE;
@@ -583,7 +588,7 @@ mantissa=0;
 exponent=0;
 return (*this);
 } 
-long long int before_exponent{exponent};
+integral_exponent_type before_exponent{exponent};
 bool sametype = (std::signbit(exponent)==std::signbit(val.exponent));
 mantissa/=val.mantissa;
 exponent-=val.exponent;
@@ -602,7 +607,7 @@ mantissaSingleFixNegative();
 return (*this);
 }
 
-HyperFloat& HyperFloat::operator%=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator%=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
 value_type=NAN_TYPE;
@@ -613,7 +618,7 @@ exponent=0;
 value_type=0;
 return (*this);
 }
-long long int diff = exponent-val.exponent;
+integral_exponent_type diff = exponent-val.exponent;
 if(0>diff) return (*this);
 if(diff>=35){
 mantissa=0;
@@ -627,7 +632,7 @@ mantissaFix();
 return (*this);
 }
 
-HyperFloat& HyperFloat::operator^=(const HyperFloat& val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator^=(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val){
 if(value_type||val.value_type){
 if((value_type&4)|val.value_type){
 value_type=NAN_TYPE;
@@ -649,7 +654,7 @@ value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
 }
-long double newExp = log10()*val.toNumber();
+floating_mantissa_type newExp = log10()*val.toNumber();
 if(newExp-LLONG_MAX>1){
 value_type=POSITIVE_INFINITY_TYPE;
 mantissa=0;
@@ -667,7 +672,7 @@ mantissa=std::pow(10,fmodl(newExp, 1));
 return (*this);
 }
 
-HyperFloat& HyperFloat::operator^=(long long int val){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator^=(integral_exponent_type val){
 if(value_type){
 if(value_type==NAN_TYPE) return (*this);
 if(0>val){
@@ -697,71 +702,71 @@ if(val)copy*=copy;
 return (*this);
 }
 
-HyperFloat HyperFloat::add(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::add(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)+(val);
 }
-HyperFloat HyperFloat::plus(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::plus(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)+(val);
 }
 
 
 
-HyperFloat HyperFloat::subtract(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::subtract(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)-(val);
 }
-HyperFloat HyperFloat::minus(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::minus(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)-(val);
 }
-HyperFloat HyperFloat::sub(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::sub(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)-(val);
 }
 
 
 
-HyperFloat HyperFloat::multiply(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::multiply(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)*(val);
 }
-HyperFloat HyperFloat::times(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::times(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)*(val);
 }
-HyperFloat HyperFloat::prod(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::prod(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)*(val);
 }
 
 
 
-HyperFloat HyperFloat::divided(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::divided(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)/(val);
 }
-HyperFloat HyperFloat::div(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::div(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)/(val);
 }
 
 
 
-HyperFloat HyperFloat::pow(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::pow(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)^(val);
 }
-HyperFloat HyperFloat::exp(const HyperFloat& val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::exp(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)^(val);
 }
-HyperFloat HyperFloat::exponentiate(const HyperFloat& val) const{
-return (*this)^(val);
-}
-
-HyperFloat HyperFloat::pow(long long int val) const{
-return (*this)^(val);
-}
-HyperFloat HyperFloat::exp(long long int val) const{
-return (*this)^(val);
-}
-HyperFloat HyperFloat::exponentiate(long long int val) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::exponentiate(const HyperFloat<floating_mantissa_type,integral_exponent_type>& val) const{
 return (*this)^(val);
 }
 
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::pow(integral_exponent_type val) const{
+return (*this)^(val);
+}
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::exp(integral_exponent_type val) const{
+return (*this)^(val);
+}
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::exponentiate(integral_exponent_type val) const{
+return (*this)^(val);
+}
 
 
-HyperFloat HyperFloat::sqrt() const{
+
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::sqrt() const{
 HyperFloat copy(*this);
 bool mult_sqrt_10 = copy.exponent&1;
 copy.exponent/=2;
@@ -769,9 +774,9 @@ copy.mantissa=(mult_sqrt_10?sqrt_10:1)*(std::sqrt(copy.mantissa));
 return copy;
 }
 
-HyperFloat HyperFloat::cbrt() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::cbrt() const{
 if(0>mantissa) return -((-*this).cbrt());
-const long double values[3]={1,cbrt_10,cbrt_10_squared};
+const floating_mantissa_type values[3]={1,cbrt_10,cbrt_10_squared};
 HyperFloat copy(*this);
 int mod3 = copy.exponent%3;
 if(0>mod3) mod3+=3;
@@ -780,7 +785,7 @@ copy.exponent/=3;
 return copy;
 }
 
-HyperFloat HyperFloat::square() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::square() const{
 HyperFloat copy(*this);
 copy.exponent*=2;
 copy.mantissa*=copy.mantissa;
@@ -791,7 +796,7 @@ copy.exponent++;
 return copy;
 }
 
-HyperFloat HyperFloat::inverse() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::inverse() const{
 HyperFloat copy(*this);
 if(std::abs(copy.mantissa)==1){copy.exponent*=-1;return copy;}
 copy.exponent=-1-copy.exponent;
@@ -800,7 +805,7 @@ copy.mantissaSingleFixNegative();
 return copy;
 }
 
-HyperFloat& HyperFloat::toInverse(){
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::toInverse(){
 if(std::abs(mantissa)==1){exponent*=-1;return (*this);}
 exponent=-1-exponent;
 mantissa=10/mantissa;
@@ -808,13 +813,13 @@ mantissaSingleFixNegative();
 return (*this);
 }
 
-HyperFloat HyperFloat::abs() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::abs() const{
 HyperFloat copy(*this);
 if(std::signbit(copy.mantissa)) copy.mantissa*=-1;
 return copy;
 }
 
-HyperFloat HyperFloat::floor() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::floor() const{
 HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).ceil());
 if(copy%1ull==0ull) return copy;
@@ -822,7 +827,7 @@ copy-=copy%1ull;
 return copy;
 }
 
-HyperFloat HyperFloat::ceil() const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::ceil() const{
 HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).floor());
 if(copy%1ull==0ull) return copy;
@@ -831,7 +836,7 @@ copy++;
 return copy;
 }
 
-HyperFloat HyperFloat::round(short int rounding_type, short int rounding_subtype) const{
+template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::round(short int rounding_type, short int rounding_subtype) const{
 if(exponent>=35) return (*this);
 if(*this==*this+1) return (*this);
 if(exponent<=-35&&rounding_type!=3&&rounding_type!=5) return HyperFloat();
@@ -897,7 +902,7 @@ auto t=std::chrono::steady_clock::now();
 HyperFloat b(1);
 HyperFloat three(3);
 HyperFloat oneThird(three.inverse());
-for(long long int i=1;i<1e8;i++){
+for(integral_exponent_type i=1;i<1e8;i++){
 b*=i;
 }
 std::cout << std::chrono::steady_clock::now()-t << std::endl << b << std::endl;
