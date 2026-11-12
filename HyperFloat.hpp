@@ -1,7 +1,6 @@
 #ifndef HYPERFLOAT_HPP
 #define HYPERFLOAT_HPP
 #include <bits/stdc++.h>
-#include <concepts>
 template<std::floating_point floating_mantissa_type=long double, std::signed_integral integral_exponent_type=std::make_signed_t<size_t>>
 class HyperFloat{
 public:
