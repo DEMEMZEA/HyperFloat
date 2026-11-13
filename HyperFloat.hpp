@@ -213,4 +213,6 @@ return min();
 };
 }
 
+template class HyperFloat<>;
+
 #endif

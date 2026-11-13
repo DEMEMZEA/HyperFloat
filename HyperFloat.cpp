@@ -1,4 +1,5 @@
 #include "HyperFloat.hpp"
+#include <type_traits>
 //#define tttt template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type>
 //#define hfts HyperFloat<floating_mantissa_type,integral_exponent_type>
 //#define uti std::make_unsigned_t<integral_exponent_type>
@@ -361,8 +362,8 @@ if(value_type||val.value_type){
 if((value_type&4)|val.value_type) return HyperFloat(static_cast<unsigned char>(4));
 if(0>val) return HyperFloat();
 if(value_type==POSITIVE_INFINITY_TYPE) return HyperFloat(value_type);
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(1ull)) return HyperFloat(static_cast<unsigned char>(2));
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(0ull)) return HyperFloat(static_cast<unsigned char>(1));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%(std::make_unsigned_t<integral_exponent_type>)2)==HyperFloat((std::make_unsigned_t<integral_exponent_type>)1)) return HyperFloat(static_cast<unsigned char>(2));
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%(std::make_unsigned_t<integral_exponent_type>)2)==HyperFloat((std::make_unsigned_t<integral_exponent_type>)0)) return HyperFloat(static_cast<unsigned char>(1));
 }
 HyperFloat copy(*this);
 floating_mantissa_type newExp = copy.log10()*val.toNumber();
@@ -644,11 +645,11 @@ value_type=0;
 return (*this);
 }
 if(value_type==POSITIVE_INFINITY_TYPE) return (*this);
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(1ull)){
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%(std::make_unsigned_t<integral_exponent_type>)2)==HyperFloat((std::make_unsigned_t<integral_exponent_type>)1)){
 value_type=NEGATIVE_INFINITY_TYPE;
 return (*this);
 }
-if(value_type==NEGATIVE_INFINITY_TYPE&&(val%2ull)==HyperFloat(0ull)){
+if(value_type==NEGATIVE_INFINITY_TYPE&&(val%(std::make_unsigned_t<integral_exponent_type>)2)==HyperFloat((std::make_unsigned_t<integral_exponent_type>)0)){
 value_type=POSITIVE_INFINITY_TYPE;
 return (*this);
 }
@@ -821,27 +822,27 @@ return copy;
 template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::floor() const{
 HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).ceil());
-if(copy%1ull==0ull) return copy;
-copy-=copy%1ull;
+if(copy%(std::make_unsigned_t<integral_exponent_type>)1==(std::make_unsigned_t<integral_exponent_type>)0) return copy;
+copy-=copy%(std::make_unsigned_t<integral_exponent_type>)1;
 return copy;
 }
 
 template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::ceil() const{
 HyperFloat copy(*this);
 if(0.0l>copy) return -((-copy).floor());
-if(copy%1ull==0ull) return copy;
-copy-=copy%1ull;
+if(copy%(std::make_unsigned_t<integral_exponent_type>)1==(std::make_unsigned_t<integral_exponent_type>)0) return copy;
+copy-=copy%(std::make_unsigned_t<integral_exponent_type>)1;
 copy++;
-return copy;
+return copy; 
 }
 
 template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>::round(short int rounding_type, short int rounding_subtype) const{
 if(exponent>=35) return (*this);
 if(*this==*this+1) return (*this);
 if(exponent<=-35&&rounding_type!=3&&rounding_type!=5) return HyperFloat();
-HyperFloat m1 = (*this)%1ull;
+HyperFloat m1 = (*this)%(std::make_unsigned_t<integral_exponent_type>)2;
 if(m1==0&&rounding_type!=3&&rounding_type!=4) return (*this);
-HyperFloat m2 = (*this)%2ull;
+HyperFloat m2 = (*this)%(std::make_unsigned_t<integral_exponent_type>)2;
 switch (rounding_type) {
 default:
 case 0:
