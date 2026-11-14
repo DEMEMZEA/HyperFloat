@@ -1,4 +1,6 @@
 #include "HyperFloat.hpp"
+#include <cmath>
+#include <string>
 //#define tttt template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type>
 //#define hfts HyperFloat<floating_mantissa_type,integral_exponent_type>
 //#define uti unsigned_integral_exponent_type
@@ -409,7 +411,7 @@ if(value_type==NEGATIVE_INFINITY_TYPE||val.value_type==POSITIVE_INFINITY_TYPE) r
 }
 //incredible math hacking
 int signthis = (mantissa>0)-(mantissa<0);
-int signval= (val.mantissa>0)-(val.mantissa<0);
+int signval = (val.mantissa>0)-(val.mantissa<0);
 if(signthis>signval) return std::partial_ordering::greater;
 if(signval>signthis) return std::partial_ordering::less;
 //their signs must be equal
@@ -437,12 +439,30 @@ return "NaN";
 break;
 }
 }
-if(exponent<HyperFloat::absolute_rounding_exponent&&isLong()) return std::to_string((integral_exponent_type)(mantissa*HyperFloat::nonnegative_powers_of_10[exponent]));
-std::string ret;
-if(std::abs(exponent)>=HyperFloat::absolute_rounding_exponent) return std::format("{:.35Lf}", mantissa).substr(0,(mantissa>=0)+(HyperFloat::precision_digits?HyperFloat::precision_digits+2:1))+'e'+std::to_string(exponent);
-ret = std::format("{:.35Lf}", (exponent>=0?HyperFloat::nonnegative_powers_of_10:HyperFloat::nonpositive_powers_of_10)[std::abs(exponent)]*mantissa);
-if(ret.contains('.')) ret = ret.substr(0,ret.find('.')+HyperFloat::precision_digits?HyperFloat::precision_digits:-1);
-return ret;
+if(mantissa==0) return "0";
+bool negman = signbit(mantissa);
+if(abs(exponent)>=absolute_rounding_exponent){
+int expexp = std::log10(abs(exponent));
+if(double_exponent&&expexp>=double_exponent){
+floating_mantissa_type expman = (floating_mantissa_type)exponent/nonnegative_powers_of_10[expexp];
+std::string manstr = omit_mantissa_in_double_exponent?(negman?"-":""):mantissa;
+if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
+std::string expstr = expman;
+if(expstr.contains('.')) expstr = expstr.substr(0,std::min(expexp,2+exponent_digits?exponent_digits:-1));
+return manstr + 'e' + expstr + 'e' + std::to_string(expexp);
+}
+else{
+std::string manstr = mantissa;
+if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
+return manstr + 'e' + std::to_string(exponent);
+}
+}
+else{
+floating_mantissa_type man = mantissa*(signbit(exponent)?nonpositive_powers_of_10:nonnegative_powers_of_10)[abs(exponent)];
+std::string ret = man;
+if(abs(man-std::round(man))<nonpositive_powers_of_10[precision_digits])return ret.substr(0,ret.find('.'));
+return ret.contains('.')?ret.substr(0,exponent+1+precision_digits):ret;
+}
 }
 
 template<std::floating_point floating_mantissa_type, std::signed_integral integral_exponent_type> HyperFloat<floating_mantissa_type,integral_exponent_type>& HyperFloat<floating_mantissa_type,integral_exponent_type>::operator++(){

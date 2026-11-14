@@ -13,7 +13,7 @@ floating_mantissa_type mantissa;
 integral_exponent_type exponent;
 public:
 constexpr static floating_mantissa_type TEN{10};
-constexpr static floating_mantissa_type TWO{2};
+constexpr static floating_mantissa_type TWO{2}; 
 //irrational constants must be 50 digits long when viewed as a string.
 constexpr static floating_mantissa_type cbrt_10_squared{4.641588833612778892410076350919446576551349125011};
 constexpr static floating_mantissa_type sqrt_10        {3.162277660168379331998893544432718533719555139325};
@@ -30,10 +30,13 @@ constexpr static floating_mantissa_type PI   {3.14159265358979323846264338327950
 constexpr static floating_mantissa_type PHI  {1.618033988749894848204586834365638117720309179805},phi{1.618033988749894848204586834365638117720309179805},Phi{1.618033988749894848204586834365638117720309179805};
 constexpr static floating_mantissa_type nonnegative_powers_of_10[35]{1.0L, 10.0L, 100.0L, 1000.0L, 10000.0L, 100000.0L, 1000000.0L, 10000000.0L, 100000000.0L, 1000000000.0L, 10000000000.0L, 100000000000.0L, 1000000000000.0L, 10000000000000.0L, 100000000000000.0L, 1000000000000000.0L, 10000000000000000.0L, 100000000000000000.0L, 1000000000000000000.0L, 10000000000000000000.0L, 100000000000000000000.0L, 1000000000000000000000.0L, 10000000000000000000000.0L, 100000000000000000000000.0L, 1000000000000000000000000.0L, 10000000000000000000000000.0L, 100000000000000000000000000.0L, 1000000000000000000000000000.0L, 10000000000000000000000000000.0L, 100000000000000000000000000000.0L, 1000000000000000000000000000000.0L, 10000000000000000000000000000000.0L, 100000000000000000000000000000000.0L, 1000000000000000000000000000000000.0L, 10000000000000000000000000000000000.0L};
 constexpr static floating_mantissa_type nonpositive_powers_of_10[35]{1.0L, 0.1L, 0.01L, 0.001L, 0.0001L, 0.00001L, 0.000001L, 0.0000001L, 0.00000001L, 0.000000001L, 0.0000000001L, 0.00000000001L, 0.000000000001L, 0.0000000000001L, 0.00000000000001L, 0.000000000000001L, 0.0000000000000001L, 0.00000000000000001L, 0.000000000000000001L, 0.0000000000000000001L, 0.00000000000000000001L, 0.000000000000000000001L, 0.0000000000000000000001L, 0.00000000000000000000001L, 0.000000000000000000000001L, 0.0000000000000000000000001L, 0.00000000000000000000000001L, 0.000000000000000000000000001L, 0.0000000000000000000000000001L, 0.00000000000000000000000000001L, 0.000000000000000000000000000001L, 0.0000000000000000000000000000001L, 0.00000000000000000000000000000001L, 0.000000000000000000000000000000001L, 0.0000000000000000000000000000000001L};
-static inline unsigned char precision_digits{6}; // how many decimal digits to show
-static inline unsigned char absolute_rounding_exponent{3}; // when abs(exponent) is greater than or equal to X, switch to scientific notation
-static inline unsigned char exponent_digits{0};
-static inline unsigned char double_exponent{0}; // when log(abs(exponent)) is greater than or equal to X, switch to double scientific notation
+constexpr static std::size_t m = []{integral_exponent_type n = std::numeric_limits<integral_exponent_type>::max();std::size_t count = 0;while (n >= 10) {n /= 10;++count;}return count;}();
+constexpr static auto integer_powers_of_10 = [] {std::array<integral_exponent_type, m + 1> arr{}; arr[0] = 1;for (std::size_t i = 1; i <= m; ++i)arr[i] = arr[i - 1] * 10;return arr;}();
+static inline unsigned char precision_digits{6}; // maximum decimal places; snap to an integer within half the last decimal place
+static inline unsigned char absolute_rounding_exponent{3}; // scientific notation when abs(log10(abs(value))) >= X
+static inline unsigned char exponent_digits{0}; // maximum decimal places in the scientific exponent's mantissa
+static inline unsigned char double_exponent{0}; // double scientific notation when abs(log10(abs(value))) >= 10^X; 0 disables it
+static inline bool omit_mantissa_in_double_exponent{false}; // keep the value's sign when omitting its mantissa
 unsigned char value_type{0};
 //0: normal HyperFloat
 //1: +infinity
