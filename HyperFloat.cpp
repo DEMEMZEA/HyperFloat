@@ -441,8 +441,8 @@ break;
 }
 if(mantissa==0) return "0";
 bool negman = signbit(mantissa);
-if(abs(exponent)>=absolute_rounding_exponent){
-int expexp = std::log10(abs(exponent));
+if(std::abs(exponent)>=absolute_rounding_exponent){
+int expexp = std::log10(std::abs(exponent));
 if(double_exponent&&expexp>=double_exponent){
 floating_mantissa_type expman = (floating_mantissa_type)exponent/nonnegative_powers_of_10[expexp];
 std::string manstr = omit_mantissa_in_double_exponent?(negman?"-":""):mantissa;
