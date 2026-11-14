@@ -440,27 +440,27 @@ break;
 }
 }
 if(mantissa==0) return "0";
-bool negman = signbit(mantissa);
+bool negman = std::signbit(mantissa);
 if(std::abs(exponent)>=absolute_rounding_exponent){
 int expexp = std::log10(std::abs(exponent));
 if(double_exponent&&expexp>=double_exponent){
 floating_mantissa_type expman = (floating_mantissa_type)exponent/nonnegative_powers_of_10[expexp];
-std::string manstr = omit_mantissa_in_double_exponent?(negman?"-":""):mantissa;
+std::string manstr = omit_mantissa_in_double_exponent?(negman?"-":""):std::to_string(mantissa);
 if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
-std::string expstr = expman;
+std::string expstr = std::to_string(expman);
 if(expstr.contains('.')) expstr = expstr.substr(0,std::min(expexp,2+exponent_digits?exponent_digits:-1));
 return manstr + 'e' + expstr + 'e' + std::to_string(expexp);
 }
 else{
-std::string manstr = mantissa;
+std::string manstr = std::to_string(mantissa);
 if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
 return manstr + 'e' + std::to_string(exponent);
 }
 }
 else{
-floating_mantissa_type man = mantissa*(signbit(exponent)?nonpositive_powers_of_10:nonnegative_powers_of_10)[abs(exponent)];
-std::string ret = man;
-if(abs(man-std::round(man))<nonpositive_powers_of_10[precision_digits])return ret.substr(0,ret.find('.'));
+floating_mantissa_type man = mantissa*(std::signbit(exponent)?nonpositive_powers_of_10:nonnegative_powers_of_10)[std::abs(exponent)];
+std::string ret = std::to_string(man);
+if(std::abs(man-std::round(man))<nonpositive_powers_of_10[precision_digits])return ret.substr(0,ret.find('.'));
 return ret.contains('.')?ret.substr(0,exponent+1+precision_digits):ret;
 }
 }
