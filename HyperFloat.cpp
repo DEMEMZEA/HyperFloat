@@ -454,7 +454,7 @@ return manstr + 'e' + expstr + 'e' + std::to_string(expexp);
 else{
 std::string manstr = std::to_string(mantissa);
 if(manstr.contains('.')) manstr = manstr.substr(0,2+(precision_digits?precision_digits:-1));
-return manstr + 'e' + std::to_string(exponent);
+return manstr + 'e' + std::to_string(exponent) + '[' + std::to_string(2+(precision_digits?precision_digits:-1))+']';
 }
 }
 else{
