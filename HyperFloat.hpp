@@ -33,7 +33,7 @@ constexpr static floating_mantissa_type nonpositive_powers_of_10[35]{1.0L, 0.1L,
 constexpr static std::size_t m = []{integral_exponent_type n = std::numeric_limits<integral_exponent_type>::max();std::size_t count = 0;while (n >= 10) {n /= 10;++count;}return count;}();
 constexpr static auto integer_powers_of_10 = [] {std::array<integral_exponent_type, m + 1> arr{}; arr[0] = 1;for (std::size_t i = 1; i <= m; ++i)arr[i] = arr[i - 1] * 10;return arr;}();
 static inline unsigned char precision_digits{6}; // maximum decimal places; snap to an integer within half the last decimal place
-static inline unsigned char absolute_rounding_exponent{3}; // scientific notation when abs(log10(abs(value))) >= X
+static inline unsigned char absolute_rounding_exponent{3}; // scientific notation when abs(value) >= X
 static inline unsigned char exponent_digits{0}; // maximum decimal places in the scientific exponent's mantissa
 static inline unsigned char double_exponent{0}; // double scientific notation when abs(log10(abs(value))) >= 10^X; 0 disables it
 static inline bool omit_mantissa_in_double_exponent{false}; // keep the value's sign when omitting its mantissa

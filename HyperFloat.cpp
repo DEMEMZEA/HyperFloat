@@ -446,14 +446,14 @@ int expexp = std::log10(std::abs(exponent));
 if(double_exponent&&expexp>=double_exponent){
 floating_mantissa_type expman = (floating_mantissa_type)exponent/nonnegative_powers_of_10[expexp];
 std::string manstr = omit_mantissa_in_double_exponent?(negman?"-":""):std::to_string(mantissa);
-if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
+if(manstr.contains('.')) manstr = manstr.substr(0,2+(precision_digits?precision_digits:-1));
 std::string expstr = std::to_string(expman);
-if(expstr.contains('.')) expstr = expstr.substr(0,std::min(expexp,2+exponent_digits?exponent_digits:-1));
+if(expstr.contains('.')) expstr = expstr.substr(0,std::min(expexp,2+(exponent_digits?exponent_digits:-1)));
 return manstr + 'e' + expstr + 'e' + std::to_string(expexp);
 }
 else{
 std::string manstr = std::to_string(mantissa);
-if(manstr.contains('.')) manstr = manstr.substr(0,2+precision_digits?precision_digits:-1);
+if(manstr.contains('.')) manstr = manstr.substr(0,2+(precision_digits?precision_digits:-1));
 return manstr + 'e' + std::to_string(exponent);
 }
 }
